@@ -1,0 +1,6 @@
+App Review Testing Notes (Accessibility / Audio-First Simulator):
+1. Blind Thunder is a fully VoiceOver-compatible combat aircraft and UAV audio simulator. No login or account is required.
+2. Please enable VoiceOver (optional, but recommended with headphones) and tap "عملية صدى الفجر — ابدأ المهمة" to enter the opening mission.
+3. All cockpit controls and radar contacts are standard swipeable SwiftUI/VoiceOver cards with Custom Actions, Adjustable Actions, and Custom Rotors. No `allowsDirectInteraction` gesture passthrough is used anywhere.
+4. Background audio mode (`audio`) is enabled strictly to prevent spatial radar/engine cues from being abruptly silenced during system interruptions.
+5. No user data is collected and zero third-party tracking SDKs are included (see PrivacyInfo.xcprivacy).

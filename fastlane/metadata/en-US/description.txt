@@ -1,0 +1,11 @@
+Blind Thunder is a VoiceOver-first combat aircraft and UAV audio simulator built with 3D spatial audio (HRTF), CoreHaptics, and standard swipeable UI cards — no direct touch interaction required.
+
+Key Features:
+• Standard VoiceOver card navigation (Swipe + Double Tap + Adjustable dials + Custom Actions + Custom Rotors).
+• 360-degree spatial audio radar with distinct hostile, friendly, and objective signatures.
+• Dual playable modes: Fighter Jet (Falcon-7) and Recon UAV (GhostEye-2) with Data Link target handoff.
+• Priority-based VoiceOver announcement queue to prevent speech flooding during combat.
+• Full support for MFi, DualSense, and Xbox controllers.
+• Zero tracking and zero data collection.
+
+Best experienced with stereo headphones.

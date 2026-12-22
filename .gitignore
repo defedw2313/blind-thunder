@@ -1,0 +1,19 @@
+# Never commit Apple keys, certificates, or provisioning profiles!
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+.env
+.env.*
+BlindThunder.xcodeproj/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- CoreHaptics, AVAudioEngine, and GameController work without extra restricted entitlements.
+	     Add Game Center entitlement below only if leaderboards/achievements are enabled later:
+	<key>com.apple.developer.game-center</key>
+	<true/>
+	-->
+</dict>
+</plist>
