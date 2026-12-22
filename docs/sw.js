@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blind-thunder-v2';
+const CACHE_NAME = 'blind-thunder-v3';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './firebase-config.js'];
 
 self.addEventListener('install', (event) => {
