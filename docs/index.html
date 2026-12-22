@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="description" content="Blind Thunder — محاكي مقاتلة ومُسيّرة صوتي ثلاثي الأبعاد مصمّم بالكامل لـ VoiceOver وبطاقات التنقل التقليدية." />
-  <title>Blind Thunder — محاكي الطيران الصوتي</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Blind Thunder" />
+  <meta name="description" content="Blind Thunder — لعبة طيران حربي ومُسيّرة صوتية أونلاين ببطاقات VoiceOver، مع تسجيل دخول Google وحفظ التقدم وغرف لعب ثنائية." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Blind Thunder — أونلاين</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -22,60 +28,56 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 16px;
+      margin: 0; padding: 14px;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.5;
+      background: var(--bg); color: var(--fg); line-height: 1.5;
     }
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    header.panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    h1 { margin: 0; font-size: 1.25rem; }
-    h2 { margin: 0; font-size: 0.95rem; }
-    h3 { margin: 0; font-size: 0.98rem; }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; }
+    header.panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    h2 { margin: 0; font-size: 0.98rem; }
+    h3 { margin: 0; font-size: 0.96rem; }
     .muted { color: var(--muted); font-size: 0.82rem; margin: 4px 0 0; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .between { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--content);
-      color: var(--fg);
+    .between { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    button, input, textarea, select {
+      font: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--content); color: var(--fg);
     }
+    button { cursor: pointer; padding: 7px 12px; font-size: 0.82rem; font-weight: 600; }
     button:hover { filter: brightness(1.12); }
-    button:focus-visible, article:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, textarea, select { padding: 8px 10px; font-size: 0.86rem; width: 100%; }
+    button:focus-visible, article:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .btn-success { background: var(--success); color: #052e16; border-color: transparent; }
+    .btn-danger { background: var(--error); color: #fff; border-color: transparent; }
     .btn-lg { padding: 10px 18px; font-size: 0.92rem; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn { white-space: nowrap; padding: 9px 14px; border-radius: 12px; }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
     .badge {
-      display: inline-block; font-size: 0.75rem; font-weight: 700;
-      padding: 2px 10px; border-radius: 999px;
-      background: var(--content); border: 1px solid var(--border);
+      display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 10px;
+      border-radius: 999px; background: var(--content); border: 1px solid var(--border);
     }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 820px) { .grid { grid-template-columns: 1.45fr 1fr; } }
+    .badge-ok { border-color: var(--success); color: var(--success); }
+    .badge-warn { border-color: var(--warning); color: var(--warning); }
+    .badge-err { border-color: var(--error); color: var(--error); }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 840px) { .grid { grid-template-columns: 1.45fr 1fr; } }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
     .stack { display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
     }
     .card.tone-critical { border-color: var(--error); }
     .card.tone-warning { border-color: var(--warning); }
@@ -87,15 +89,20 @@
     .radar-btn { width: 100%; text-align: right; padding: 10px 12px; border-radius: 12px; }
     .radar-btn.tone-critical { border-color: var(--error); }
     .radar-btn.tone-warning { border-color: var(--warning); }
-    ul.log { list-style: none; margin: 8px 0 0; padding: 0; max-height: 200px; overflow-y: auto; font-size: 0.78rem; color: var(--muted); }
+    ul.log { list-style: none; margin: 8px 0 0; padding: 0; max-height: 210px; overflow-y: auto; font-size: 0.78rem; color: var(--muted); }
     ul.log li { padding: 5px 0; border-bottom: 1px solid var(--border); }
     ul.log li.critical { color: var(--error); font-weight: 700; }
     ul.log li.tactical { color: var(--fg); }
     dialog {
       background: var(--card); color: var(--fg); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; width: min(92vw, 420px);
+      border-radius: 16px; padding: 18px; width: min(92vw, 440px);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.68); }
+    .leader-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--content); border: 1px solid var(--border);
+    }
+    .room-code { font-family: monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 2px; color: var(--primary); }
   </style>
 </head>
 <body>
@@ -103,63 +110,187 @@
   <div id="aria-critical" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
   <div class="wrap">
+    <!-- Top Header -->
     <header class="panel">
       <div>
-        <h1>Blind Thunder ⚡</h1>
-        <p class="muted">محاكي مقاتلة ومُسيّرة صوتي ثلاثي الأبعاد (HRTF) ببطاقات VoiceOver تقليدية — يُنصح بالسماعات</p>
+        <h1>
+          <img src="./icon.svg" alt="" width="28" height="28" style="border-radius:7px;" />
+          Blind Thunder
+          <span id="cloud-badge" class="badge badge-warn">حفظ محلي</span>
+        </h1>
+        <p class="muted">محاكي طيران ومُسيّرة صوتي 3D أونلاين ببطاقات VoiceOver — مع دعم تسجيل دخول Google</p>
       </div>
       <div class="row">
+        <button id="btn-google-top" type="button" class="btn-primary">تسجيل الدخول بـ Google</button>
         <button id="btn-audio" type="button">الصوت 3D: يعمل</button>
         <button id="btn-tts" type="button">قارئ الصوت العربي: مغلق</button>
-        <button id="btn-rotor" type="button" class="btn-primary">دوار الأوامر (R)</button>
+        <button id="btn-rotor" type="button">دوار الأوامر (R)</button>
       </div>
     </header>
 
-    <section class="panel" aria-label="حالة المهمة">
-      <div class="between">
-        <div style="flex:1; min-width:220px;">
-          <div class="row">
-            <span id="phase-badge" class="badge">الإحاطة الافتتاحية</span>
-            <span id="mode-badge" class="muted" style="margin:0;">المركبة: المقاتلة صقر-٧</span>
+    <!-- Accessible Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="أقسام اللعبة">
+      <button type="button" class="tab-btn" role="tab" data-tab="cockpit" aria-selected="true">القمرة والمهمات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="online" aria-selected="false">الأونلاين والغرف الثنائية</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="leaderboard" aria-selected="false">المتصدرون</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="account" aria-selected="false">حساب Google والحفظ</button>
+    </nav>
+
+    <!-- TAB 1: COCKPIT & MISSIONS -->
+    <section id="tab-cockpit" role="tabpanel" class="stack">
+      <div class="panel">
+        <div class="between">
+          <div style="flex:1; min-width:220px;">
+            <div class="row">
+              <span id="phase-badge" class="badge">الإحاطة الافتتاحية</span>
+              <span id="mode-badge" class="muted" style="margin:0;">المركبة: المقاتلة صقر-٧</span>
+              <span id="room-active-badge" class="badge badge-ok hidden"></span>
+            </div>
+            <p id="alert-banner" style="margin:8px 0 4px; font-weight:600;">
+              جاهز للإقلاع. اختر المهمة واضغط «ابدأ المهمة» لتفعيل الرادار الصوتي ثلاثي الأبعاد.
+            </p>
+            <p class="muted">Tab للتنقل • الأسهم أعلى/أسفل لضبط القيم • M لتبديل المركبة • R لدوار الأوامر.</p>
           </div>
-          <p id="alert-banner" style="margin:8px 0 4px; font-weight:600;">
-            جاهز للإقلاع. اضغط «ابدأ عملية صدى الفجر» لتفعيل الرادار الصوتي ثلاثي الأبعاد والبطاقات.
-          </p>
-          <p class="muted">Tab للتنقل بين البطاقات • الأسهم أعلى/أسفل لضبط القيم • M لتبديل المركبة • R لدوار الأوامر.</p>
+          <div class="row" style="align-items:stretch;">
+            <select id="mission-select" aria-label="اختيار المهمة" style="width:auto; min-width:170px;">
+              <option value="0">١. عملية صدى الفجر (متوسط)</option>
+              <option value="1">٢. درع الصحراء (صعب)</option>
+              <option value="2">٣. سماء الرعد (خبير)</option>
+            </select>
+            <button id="btn-start" type="button" class="btn-primary btn-lg">ابدأ المهمة</button>
+            <button id="btn-switch-mode" type="button" class="hidden">تبديل المركبة (M)</button>
+          </div>
         </div>
-        <div class="row">
-          <button id="btn-start" type="button" class="btn-primary btn-lg">ابدأ عملية صدى الفجر</button>
-          <button id="btn-switch-mode" type="button" class="hidden">تبديل إلى المُسيّرة (M)</button>
-        </div>
+      </div>
+
+      <div class="grid">
+        <main id="cockpit-cards" class="stack" aria-label="بطاقات قمرة القيادة"></main>
+        <aside class="stack">
+          <div class="panel">
+            <div class="between" style="align-items:center;">
+              <h2>الرادار الصوتي ٣٦٠°</h2>
+              <span id="sweep-readout" class="muted" style="margin:0; font-family:monospace;">٠°</span>
+            </div>
+            <canvas id="radar-canvas" width="260" height="260" aria-hidden="true"></canvas>
+            <p class="muted" style="text-align:center;">الأعلى = الساعة ١٢ • يمين = الساعة ٣ • يسار = الساعة ٩</p>
+          </div>
+
+          <div class="panel">
+            <h2>بطاقات الأهداف في الرادار</h2>
+            <div id="radar-cards" class="stack" style="margin-top:10px; gap:8px;"></div>
+          </div>
+
+          <div class="panel">
+            <h2>سجل أولوية VoiceOver والراديو</h2>
+            <ul id="speech-log" class="log"></ul>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <div class="grid">
-      <main id="cockpit-cards" class="stack" aria-label="بطاقات قمرة القيادة"></main>
-
-      <aside class="stack">
-        <div class="panel">
-          <div class="between" style="align-items:center;">
-            <h2>الرادار الصوتي ٣٦٠°</h2>
-            <span id="sweep-readout" class="muted" style="margin:0; font-family:monospace;">٠°</span>
+    <!-- TAB 2: ONLINE CO-OP ROOMS -->
+    <section id="tab-online" role="tabpanel" class="stack hidden">
+      <div class="panel stack">
+        <div class="between">
+          <div>
+            <h2>غرف اللعب الثنائي الأونلاين (Co-op Wingman)</h2>
+            <p class="muted">لاعب يقود المقاتلة (صقر-٧) واللاعب الثاني يشغّل المُسيّرة (عين الشبح-٢) مع مزامنة لحظية للرادار والليزر والراديو التكتيكي.</p>
           </div>
-          <canvas id="radar-canvas" width="260" height="260" aria-hidden="true"></canvas>
-          <p class="muted" style="text-align:center;">الأعلى = الساعة ١٢ • يمين = الساعة ٣ • يسار = الساعة ٩</p>
+          <span id="online-status-badge" class="badge badge-warn">الوضع المحلي</span>
         </div>
 
-        <div class="panel">
-          <h2>بطاقات الأهداف في الرادار</h2>
-          <div id="radar-cards" class="stack" style="margin-top:10px; gap:8px;"></div>
+        <div id="online-lobby-controls" class="grid" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
+          <div class="card">
+            <h3>إنشاء غرفة جديدة</h3>
+            <p class="muted">تكون أنت قائد المقاتلة (صقر-٧) وتحصل على رمز مشاركة قصير لصديقك.</p>
+            <button id="btn-create-room" type="button" class="btn-primary">إنشاء غرفة أونلاين</button>
+          </div>
+          <div class="card">
+            <h3>الانضمام لغرفة برمز</h3>
+            <input id="join-room-input" type="text" maxlength="8" placeholder="مثال: BT-4821" aria-label="رمز الغرفة" />
+            <button id="btn-join-room" type="button" class="btn-success">انضمام كمُشغّل مُسيّرة</button>
+          </div>
+          <div class="card">
+            <h3>مُسيّرة مرافقة آلية (بدون انتظار)</h3>
+            <p class="muted">فعّل مُسيّرة ذكية ترصد الأهداف وتشاركها تلقائياً معك أثناء اللعب الفردي.</p>
+            <button id="btn-ai-wingman" type="button">تفعيل المساعدة الآلية: مغلق</button>
+          </div>
         </div>
 
-        <div class="panel">
-          <h2>سجل صف أولوية VoiceOver</h2>
-          <ul id="speech-log" class="log"></ul>
+        <div id="online-active-room" class="card tone-active hidden">
+          <div class="between">
+            <div>
+              <span class="muted">رمز الغرفة للمشاركة</span>
+              <div id="active-room-code" class="room-code">BT-0000</div>
+              <p id="active-room-players" class="muted"></p>
+            </div>
+            <button id="btn-leave-room" type="button" class="btn-danger">مغادرة الغرفة</button>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-radio="حددت الهدف — استعد للإطلاق!">راديو: حددت الهدف!</button>
+            <button type="button" data-radio="قفل راداري — انشر الشعلات الآن!">راديو: قفل راداري!</button>
+            <button type="button" data-radio="غطِّني — أنفذ التفاف تكتيكي!">راديو: غطِّني!</button>
+            <button type="button" data-radio="ممتاز — تم تدمير الهدف!">راديو: تم التدمير!</button>
+          </div>
         </div>
-      </aside>
-    </div>
+
+        <p id="online-helper-msg" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEADERBOARD -->
+    <section id="tab-leaderboard" role="tabpanel" class="stack hidden">
+      <div class="panel stack">
+        <div class="between">
+          <div>
+            <h2>لوحة المتصدرين الأونلاين</h2>
+            <p class="muted">تُعرض كبطاقات بسيطة متوافقة مع قارئ الشاشة مرتبة حسب نقاط الخبرة (XP).</p>
+          </div>
+          <button id="btn-refresh-leaderboard" type="button">تحديث القائمة</button>
+        </div>
+        <div id="leaderboard-list" class="stack" style="gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GOOGLE ACCOUNT & CLOUD SAVE -->
+    <section id="tab-account" role="tabpanel" class="stack hidden">
+      <div class="panel stack">
+        <div class="between">
+          <div>
+            <h2 id="account-name">اللاعب: طيّار ضيف (حفظ محلي)</h2>
+            <p id="account-email" class="muted">سجّل الدخول بحساب Google لمزامنة الرتبة والنقاط والمهمات المكتملة عبر كل أجهزتك.</p>
+          </div>
+          <div class="row">
+            <button id="btn-google-login" type="button" class="btn-primary">تسجيل الدخول بـ Google</button>
+            <button id="btn-sync-cloud" type="button" class="hidden">مزامنة التقدم الآن</button>
+            <button id="btn-google-logout" type="button" class="btn-danger hidden">تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="إحصائيات التقدم">
+          <div class="stat-box"><div class="muted">الرتبة</div><div id="stat-rank" class="stat-num" style="font-size:0.98rem;">ملازم صوتي</div></div>
+          <div class="stat-box"><div class="muted">نقاط الخبرة (XP)</div><div id="stat-xp" class="stat-num">0</div></div>
+          <div class="stat-box"><div class="muted">مهمات مكتملة</div><div id="stat-missions" class="stat-num">0</div></div>
+          <div class="stat-box"><div class="muted">أهداف مدمّرة</div><div id="stat-kills" class="stat-num">0</div></div>
+        </div>
+
+        <div class="card">
+          <h3>إعداد ربط Firebase / Google Sign-In (اختياري لمرة واحدة)</h3>
+          <p class="muted">
+            إذا لم يتم تفعيل مفاتيح Firebase في ملف <code>docs/firebase-config.js</code> بعد، يمكنك لصق كائن <strong>Firebase Web Config</strong> (JSON) هنا لتجربته فوراً على جهازك. هذه المفاتيح عامة لتطبيق الويب وتُحمى عبر قواعد <code>firestore.rules</code> والنطاقات المسموحة في Firebase Console.
+          </p>
+          <textarea id="firebase-json-input" rows="4" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          <div class="row">
+            <button id="btn-save-firebase-cfg" type="button" class="btn-primary">حفظ الإعدادات وإعادة الاتصال</button>
+            <button id="btn-clear-firebase-cfg" type="button">مسح الإعدادات المحلية</button>
+          </div>
+          <p id="firebase-cfg-status" class="muted"></p>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <!-- Rotor Command Dialog -->
   <dialog id="rotor-dialog">
     <div class="between" style="align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
       <h2>دوار الأوامر السريعة (Rotor)</h2>
@@ -169,23 +300,71 @@
     <div id="rotor-items" class="stack" style="gap:8px;"></div>
   </dialog>
 
+  <!-- Public Firebase Web Config (edit docs/firebase-config.js on GitHub once created) -->
+  <script src="./firebase-config.js"></script>
+
   <script>
     (() => {
+      // ===== PWA Service Worker =====
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // ===== Math Helpers =====
       const normAngle = (d) => ((d % 360) + 360) % 360;
-      const shortestDelta = (from, to) => {
-        let d = normAngle(to - from);
-        if (d > 180) d -= 360;
-        return d;
-      };
-      const sectorName = (rel) => {
-        const names = ['١٢ أمام', '١:٣٠ أمام يمين', '٣ يمين', '٤:٣٠ خلف يمين', '٦ خلف', '٧:٣٠ خلف يسار', '٩ يسار', '١٠:٣٠ أمام يسار'];
-        return names[Math.floor(normAngle(rel + 22.5) / 45) % 8];
-      };
+      const shortestDelta = (from, to) => { let d = normAngle(to - from); if (d > 180) d -= 360; return d; };
+      const sectorName = (rel) => ['١٢ أمام', '١:٣٠ أمام يمين', '٣ يمين', '٤:٣٠ خلف يمين', '٦ خلف', '٧:٣٠ خلف يسار', '٩ يسار', '١٠:٣٠ أمام يسار'][Math.floor(normAngle(rel + 22.5) / 45) % 8];
       const fmtKm = (m) => (Math.max(0, m) / 1000).toFixed(1) + ' كم';
       const qHeading = (d) => (Math.round(normAngle(d) / 5) * 5) % 360;
       const qAlt = (m) => Math.round(Math.max(0, m) / 50) * 50;
       const qSpeed = (k) => Math.round(Math.max(0, k) / 10) * 10;
+      const rankForXP = (xp) => xp >= 1200 ? 'عميد جوي' : xp >= 700 ? 'عقيد صوتي' : xp >= 350 ? 'رائد مقاتل' : xp >= 150 ? 'نقيب طيار' : 'ملازم صوتي';
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+      // ===== Progress Storage (Local + Cloud Sync) =====
+      const STORAGE_PROGRESS = 'bt_progress_v1';
+      const STORAGE_FB_OVERRIDE = 'bt_firebase_cfg_v1';
+      const defaultProgress = () => ({ xp: 0, missionsCompleted: 0, kills: 0, bestTimeSec: null, unlockedMission: 2, ttsEnabled: false, updatedAt: Date.now() });
+      let progress = (() => {
+        try { return { ...defaultProgress(), ...JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || '{}') }; }
+        catch { return defaultProgress(); }
+      })();
+      function saveLocalProgress() {
+        progress.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progress));
+        renderAccountStats();
+      }
+
+      // ===== Mission Catalog (3 progressive missions) =====
+      const MISSIONS = [
+        {
+          id: 0, name: 'عملية صدى الفجر', xpReward: 150,
+          contacts: () => [
+            { id: 'radar-1', callsign: 'برج الرصد-ألف', affiliation: 'objective', threat: 2, identified: false, tracked: false, destroyed: false, x: 4800, y: 180, z: 9200, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'hostile-1', callsign: 'عقرب-١', affiliation: 'hostile', threat: 1, identified: true, tracked: false, destroyed: false, x: -5600, y: 3600, z: 10800, vx: 40, vz: -65, lockProgress: 0 },
+            { id: 'ally-1', callsign: 'رمح-٤', affiliation: 'friendly', threat: 0, identified: true, tracked: false, destroyed: false, x: 2900, y: 3300, z: 1800, vx: 0, vz: 45, lockProgress: 0 }
+          ]
+        },
+        {
+          id: 1, name: 'درع الصحراء', xpReward: 250,
+          contacts: () => [
+            { id: 'radar-1', callsign: 'رادار الكثيب-١', affiliation: 'objective', threat: 2, identified: false, tracked: false, destroyed: false, x: 6200, y: 200, z: 8500, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'radar-2', callsign: 'رادار الكثيب-٢', affiliation: 'objective', threat: 2, identified: false, tracked: false, destroyed: false, x: -5200, y: 220, z: 7600, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'hostile-1', callsign: 'نسر الليل-١', affiliation: 'hostile', threat: 2, identified: true, tracked: false, destroyed: false, x: 1800, y: 4100, z: 12000, vx: -45, vz: -75, lockProgress: 0 }
+          ]
+        },
+        {
+          id: 2, name: 'سماء الرعد', xpReward: 400,
+          contacts: () => [
+            { id: 'radar-1', callsign: 'مركز القيادة-أوميغا', affiliation: 'objective', threat: 2, identified: false, tracked: false, destroyed: false, x: 3500, y: 240, z: 11000, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'hostile-1', callsign: 'برق معادٍ-١', affiliation: 'hostile', threat: 2, identified: true, tracked: false, destroyed: false, x: -6400, y: 3800, z: 9500, vx: 55, vz: -60, lockProgress: 0 },
+            { id: 'hostile-2', callsign: 'برق معادٍ-٢', affiliation: 'hostile', threat: 2, identified: true, tracked: false, destroyed: false, x: 7000, y: 4200, z: 9000, vx: -55, vz: -65, lockProgress: 0 },
+            { id: 'ally-1', callsign: 'رمح-٤', affiliation: 'friendly', threat: 0, identified: true, tracked: false, destroyed: false, x: -2400, y: 3400, z: 2200, vx: 0, vz: 45, lockProgress: 0 }
+          ]
+        }
+      ];
+
+      // ===== Web Audio 3D Engine (HRTF) =====
       const audio = {
         ctx: null, master: null, engineOsc: null, engineGain: null, stallOsc: null, stallGain: null,
         muted: false, lastRwr: 0,
@@ -197,52 +376,31 @@
             this.master = this.ctx.createGain();
             this.master.gain.value = this.muted ? 0 : 0.78;
             this.master.connect(this.ctx.destination);
-
             this.engineOsc = this.ctx.createOscillator();
             this.engineOsc.type = 'sawtooth';
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 260;
-            this.engineGain = this.ctx.createGain();
-            this.engineGain.gain.value = 0;
-            this.engineOsc.connect(filter);
-            filter.connect(this.engineGain);
-            this.engineGain.connect(this.master);
+            const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+            this.engineGain = this.ctx.createGain(); this.engineGain.gain.value = 0;
+            this.engineOsc.connect(f); f.connect(this.engineGain); this.engineGain.connect(this.master);
             this.engineOsc.start();
-
-            this.stallOsc = this.ctx.createOscillator();
-            this.stallOsc.type = 'triangle';
-            this.stallOsc.frequency.value = 120;
-            this.stallGain = this.ctx.createGain();
-            this.stallGain.gain.value = 0;
-            this.stallOsc.connect(this.stallGain);
-            this.stallGain.connect(this.master);
-            this.stallOsc.start();
-
+            this.stallOsc = this.ctx.createOscillator(); this.stallOsc.type = 'triangle'; this.stallOsc.frequency.value = 120;
+            this.stallGain = this.ctx.createGain(); this.stallGain.gain.value = 0;
+            this.stallOsc.connect(this.stallGain); this.stallGain.connect(this.master); this.stallOsc.start();
             if (this.ctx.listener.forwardZ) {
-              this.ctx.listener.forwardX.value = 0;
-              this.ctx.listener.forwardY.value = 0;
-              this.ctx.listener.forwardZ.value = -1;
-              this.ctx.listener.upX.value = 0;
-              this.ctx.listener.upY.value = 1;
-              this.ctx.listener.upZ.value = 0;
+              this.ctx.listener.forwardX.value = 0; this.ctx.listener.forwardY.value = 0; this.ctx.listener.forwardZ.value = -1;
+              this.ctx.listener.upX.value = 0; this.ctx.listener.upY.value = 1; this.ctx.listener.upZ.value = 0;
             }
           }
           if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           return true;
         },
-        setMuted(m) {
-          this.muted = m;
-          if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.78, this.ctx.currentTime, 0.05);
-        },
+        setMuted(m) { this.muted = m; if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.78, this.ctx.currentTime, 0.05); },
         updateCockpit(throttle, speed, stalling, maxThreat) {
           if (!this.ctx || !this.engineGain || this.muted || !state.running) {
             if (this.engineGain && this.ctx) this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
             if (this.stallGain && this.ctx) this.stallGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
             return;
           }
-          const t = this.ctx.currentTime;
-          const nt = Math.max(0, Math.min(1, throttle / 100));
+          const t = this.ctx.currentTime, nt = Math.max(0, Math.min(1, throttle / 100));
           this.engineOsc.frequency.setTargetAtTime(58 + nt * 75 + (speed - 200) * 0.04, t, 0.1);
           this.engineGain.gain.setTargetAtTime(0.03 + nt * 0.055, t, 0.1);
           this.stallGain.gain.setTargetAtTime(stalling ? (Math.sin(t * 28) > 0 ? 0.12 : 0.03) : 0, t, 0.04);
@@ -253,93 +411,70 @@
         },
         playPing(r, gainScale = 1.0) {
           if (!this.ensure() || this.muted) return;
-          const t = this.ctx.currentTime;
-          const panner = this.ctx.createPanner();
-          panner.panningModel = 'HRTF';
-          panner.distanceModel = 'inverse';
-          panner.refDistance = 3;
-          panner.maxDistance = 30;
-          const bRad = (r.relBearing * Math.PI) / 180;
-          const eRad = (r.elevDeg * Math.PI) / 180;
-          const distNorm = Math.min(Math.max(r.dist / 16000, 0.12), 1.0) * 18;
-          panner.positionX.value = distNorm * Math.cos(eRad) * Math.sin(bRad);
-          panner.positionZ.value = -distNorm * Math.cos(eRad) * Math.cos(bRad);
-          panner.positionY.value = distNorm * Math.sin(eRad);
-
-          const elevFactor = 1 + Math.max(-0.25, Math.min(0.25, r.elevDeg / 90));
-          const osc = this.ctx.createOscillator();
-          const env = this.ctx.createGain();
-          const aff = r.contact.affiliation;
-          const dur = aff === 'friendly' ? 0.2 : aff === 'objective' ? 0.24 : 0.14;
+          const t = this.ctx.currentTime, p = this.ctx.createPanner();
+          p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 3; p.maxDistance = 30;
+          const bRad = (r.relBearing * Math.PI) / 180, eRad = (r.elevDeg * Math.PI) / 180;
+          const dN = Math.min(Math.max(r.dist / 16000, 0.12), 1.0) * 18;
+          p.positionX.value = dN * Math.cos(eRad) * Math.sin(bRad);
+          p.positionZ.value = -dN * Math.cos(eRad) * Math.cos(bRad);
+          p.positionY.value = dN * Math.sin(eRad);
+          const ef = 1 + Math.max(-0.25, Math.min(0.25, r.elevDeg / 90));
+          const osc = this.ctx.createOscillator(), env = this.ctx.createGain();
+          const aff = r.contact.affiliation, dur = aff === 'friendly' ? 0.2 : aff === 'objective' ? 0.24 : 0.14;
           osc.type = aff === 'hostile' ? 'sawtooth' : aff === 'objective' ? 'triangle' : 'sine';
-          osc.frequency.value = (aff === 'hostile' ? 760 : aff === 'friendly' ? 520 : 440) * elevFactor;
-
-          env.gain.setValueAtTime(0.001, t);
-          env.gain.linearRampToValueAtTime(0.18 * gainScale, t + 0.015);
-          env.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(env); env.connect(panner); panner.connect(this.master);
-          osc.start(t); osc.stop(t + dur + 0.02);
+          osc.frequency.value = (aff === 'hostile' ? 760 : aff === 'friendly' ? 520 : 440) * ef;
+          env.gain.setValueAtTime(0.001, t); env.gain.linearRampToValueAtTime(0.18 * gainScale, t + 0.015); env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(env); env.connect(p); p.connect(this.master); osc.start(t); osc.stop(t + dur + 0.02);
         },
-        playCue(asc = true) {
-          if (!this.ensure() || this.muted) return;
-          this.playTone(asc ? 520 : 660, 0.08, 'sine', 0.12, 0);
-          this.playTone(asc ? 780 : 440, 0.11, 'sine', 0.12, 0.075);
-        },
+        playCue(asc = true) { if (!this.ensure() || this.muted) return; this.playTone(asc ? 520 : 660, 0.08, 'sine', 0.12, 0); this.playTone(asc ? 780 : 440, 0.11, 'sine', 0.12, 0.075); },
         playTone(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
           if (!this.ctx || this.muted) return;
-          const t = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = type; osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(vol, t + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(g); g.connect(this.master);
-          osc.start(t); osc.stop(t + dur + 0.02);
+          const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
         }
       };
 
       const speech = {
-        ttsEnabled: false, lastByKey: new Map(), lastDispatch: 0, log: [],
-        announce(key, text, priority = 'tactical', cooldownMs = 1200) {
+        ttsEnabled: Boolean(progress.ttsEnabled), lastByKey: new Map(), lastDispatch: 0, log: [],
+        announce(key, text, priority = 'tactical', cooldownMs = 1100) {
           const now = Date.now();
           if (priority !== 'critical') {
             if (now - (this.lastByKey.get(key) || 0) < cooldownMs) return;
             if (now - this.lastDispatch < 350 && priority === 'telemetry') return;
           }
-          this.lastByKey.set(key, now);
-          this.lastDispatch = now;
+          this.lastByKey.set(key, now); this.lastDispatch = now;
           document.getElementById('alert-banner').textContent = text;
-          const region = document.getElementById(priority === 'critical' ? 'aria-critical' : 'aria-polite');
-          region.textContent = '';
-          setTimeout(() => { region.textContent = text; }, 30);
+          const reg = document.getElementById(priority === 'critical' ? 'aria-critical' : 'aria-polite');
+          reg.textContent = ''; setTimeout(() => { reg.textContent = text; }, 30);
           if (this.ttsEnabled && 'speechSynthesis' in window) {
             if (priority === 'critical') window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = 'ar-SA'; u.rate = 1.1;
+            const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 1.08;
             window.speechSynthesis.speak(u);
           }
           this.log.unshift({ text, priority, ts: new Date().toLocaleTimeString('ar-EG', { hour12: false }) });
-          this.log = this.log.slice(0, 14);
+          this.log = this.log.slice(0, 16);
           renderLog();
         }
       };
 
       const vibrate = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
-      const defaultState = () => ({
-        phase: 'briefing', mode: 'fighter', running: false, sweepAngle: 0, focusedContactId: null,
-        fighter: { heading: 0, targetHeading: 0, alt: 3200, targetAlt: 3200, speed: 420, throttle: 68, afterburner: false, airBrake: false, isStalling: false, missiles: 6, cannon: 420, flares: 24, chaff: 20, flaresTimer: 0, weapon: 'صاروخ جو-جو', lockedId: null, x: 0, y: 3200, z: 0 },
-        uav: { heading: 15, alt: 4800, battery: 78, drainPerMin: 2.1, ecoMode: false, signal: 88, channel: 4, jammed: false, beamMode: 'مسح عريض ٣٦٠°', trackedId: null, munitions: 2, x: -800, y: 4800, z: 4500 },
-        contacts: [
-          { id: 'radar-1', callsign: 'برج الرصد-ألف', affiliation: 'objective', threat: 2, identified: false, tracked: false, destroyed: false, x: 4800, y: 180, z: 9200, vx: 0, vz: 0, lockProgress: 0 },
-          { id: 'hostile-1', callsign: 'عقرب-١', affiliation: 'hostile', threat: 1, identified: true, tracked: false, destroyed: false, x: -5600, y: 3600, z: 10800, vx: 40, vz: -65, lockProgress: 0 },
-          { id: 'ally-1', callsign: 'رمح-٤', affiliation: 'friendly', threat: 0, identified: true, tracked: false, destroyed: false, x: 2900, y: 3300, z: 1800, vx: 0, vz: 45, lockProgress: 0 }
-        ],
-        lastPinged: {}
-      });
-
-      let state = defaultState();
+      // ===== Game State =====
+      let state = createMissionState(0);
+      function createMissionState(missionIdx) {
+        const m = MISSIONS[missionIdx] || MISSIONS[0];
+        return {
+          missionIdx: m.id, missionName: m.name, xpReward: m.xpReward, startedAt: 0,
+          phase: 'briefing', mode: 'fighter', running: false, sweepAngle: 0, focusedContactId: null,
+          aiWingman: false, aiTimer: 0,
+          fighter: { heading: 0, targetHeading: 0, alt: 3200, targetAlt: 3200, speed: 420, throttle: 68, afterburner: false, airBrake: false, isStalling: false, missiles: 8, cannon: 420, flares: 24, chaff: 20, flaresTimer: 0, weapon: 'صاروخ جو-جو', lockedId: null, x: 0, y: 3200, z: 0 },
+          uav: { heading: 15, alt: 4800, battery: 82, drainPerMin: 2.0, ecoMode: false, signal: 90, channel: 4, jammed: false, beamMode: 'مسح عريض ٣٦٠°', trackedId: null, munitions: 2, x: -800, y: 4800, z: 4500 },
+          contacts: m.contacts(),
+          lastPinged: {}
+        };
+      }
 
       function computeReadings() {
         const obs = state.mode === 'fighter' ? state.fighter : state.uav;
@@ -353,11 +488,289 @@
         }).sort((a, b) => a.dist - b.dist);
       }
 
+      // ===== Firebase Cloud Layer (Google Sign-In + Firestore Save + Leaderboard + Co-op Rooms) =====
+      const cloud = {
+        ready: false, app: null, auth: null, db: null, fb: null, user: null,
+        roomCode: null, roomRole: null, roomUnsub: null, lastRadioTs: 0,
+
+        getConfig() {
+          try {
+            const ov = localStorage.getItem(STORAGE_FB_OVERRIDE);
+            if (ov) return JSON.parse(ov);
+          } catch {}
+          return window.BLIND_THUNDER_FIREBASE_CONFIG || null;
+        },
+
+        isConfigured(cfg) {
+          return cfg && cfg.apiKey && !String(cfg.apiKey).startsWith('REPLACE_') && cfg.projectId && !String(cfg.projectId).startsWith('REPLACE_');
+        },
+
+        async init() {
+          const cfg = this.getConfig();
+          const badge = document.getElementById('cloud-badge');
+          const onBadge = document.getElementById('online-status-badge');
+          const cfgMsg = document.getElementById('firebase-cfg-status');
+          const helper = document.getElementById('online-helper-msg');
+
+          if (!this.isConfigured(cfg)) {
+            this.ready = false;
+            badge.textContent = 'حفظ محلي';
+            badge.className = 'badge badge-warn';
+            onBadge.textContent = 'الوضع المحلي (بانتظار Firebase)';
+            onBadge.className = 'badge badge-warn';
+            cfgMsg.textContent = 'اللعبة تعمل محلياً الآن. أضف إعدادات Firebase المجانية لتفعيل حساب Google والغرف الأونلاين.';
+            helper.textContent = 'لتشغيل الغرف الأونلاين مع صديقك، فعّل Firebase المجاني من تبويب «حساب Google والحفظ». حالياً يمكنك تفعيل «المُسيّرة الآلية» للعب التعاوني الفوري.';
+            renderLeaderboard([]);
+            return;
+          }
+
+          try {
+            const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+              import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+            ]);
+            this.fb = { ...authMod, ...fsMod };
+            this.app = initializeApp(cfg);
+            this.auth = authMod.getAuth(this.app);
+            this.db = fsMod.getFirestore(this.app);
+            this.ready = true;
+
+            badge.textContent = 'سحابة متصلة';
+            badge.className = 'badge badge-ok';
+            onBadge.textContent = 'متصل أونلاين';
+            onBadge.className = 'badge badge-ok';
+            cfgMsg.textContent = `متصل بمشروع Firebase: ${cfg.projectId}`;
+            helper.textContent = 'اضغط «إنشاء غرفة أونلاين» أو أدخل رمز صديقك بعد تسجيل الدخول بـ Google.';
+
+            authMod.onAuthStateChanged(this.auth, async (u) => {
+              this.user = u;
+              renderAccountUI();
+              if (u) {
+                await this.loadAndMergeProgress();
+                await this.refreshLeaderboard();
+                speech.announce('auth', `أهلاً ${u.displayName || 'بطيار Blind Thunder'}. تمت مزامنة تقدمك من سحابة Google.`, 'tactical', 0);
+              }
+            });
+
+            // Handle redirect sign-in on mobile Safari
+            authMod.getRedirectResult(this.auth).catch(() => {});
+            this.refreshLeaderboard();
+          } catch (err) {
+            this.ready = false;
+            badge.textContent = 'خطأ اتصال';
+            badge.className = 'badge badge-err';
+            cfgMsg.textContent = `تعذّر الاتصال بـ Firebase: ${err.message}`;
+          }
+        },
+
+        async signInGoogle() {
+          if (!this.ready) {
+            switchTab('account');
+            speech.announce('auth.need', 'أضف إعدادات Firebase أولاً من تبويب حساب Google والحفظ لتفعيل تسجيل الدخول.', 'tactical', 0);
+            return;
+          }
+          const provider = new this.fb.GoogleAuthProvider();
+          try {
+            await this.fb.signInWithPopup(this.auth, provider);
+          } catch (err) {
+            if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+              await this.fb.signInWithRedirect(this.auth, provider);
+            } else {
+              speech.announce('auth.err', `فشل تسجيل الدخول بـ Google: ${err.message}`, 'critical', 0);
+            }
+          }
+        },
+
+        async signOut() {
+          if (this.roomCode) await this.leaveRoom();
+          if (this.auth) await this.fb.signOut(this.auth);
+          this.user = null;
+          renderAccountUI();
+          speech.announce('auth.out', 'تم تسجيل الخروج. ما زال الحفظ المحلي متاحاً.', 'tactical', 0);
+        },
+
+        async loadAndMergeProgress() {
+          if (!this.ready || !this.user) return;
+          const ref = this.fb.doc(this.db, 'users', this.user.uid);
+          const snap = await this.fb.getDoc(ref);
+          if (snap.exists()) {
+            const remote = snap.data();
+            progress.xp = Math.max(progress.xp, Number(remote.xp || 0));
+            progress.missionsCompleted = Math.max(progress.missionsCompleted, Number(remote.missionsCompleted || 0));
+            progress.kills = Math.max(progress.kills, Number(remote.kills || 0));
+            if (remote.bestTimeSec != null) {
+              progress.bestTimeSec = progress.bestTimeSec == null ? remote.bestTimeSec : Math.min(progress.bestTimeSec, remote.bestTimeSec);
+            }
+            saveLocalProgress();
+          }
+          await this.pushProgress();
+        },
+
+        async pushProgress() {
+          if (!this.ready || !this.user) return;
+          const payload = {
+            uid: this.user.uid,
+            displayName: this.user.displayName || 'طيار Blind Thunder',
+            rank: rankForXP(progress.xp),
+            xp: progress.xp,
+            missionsCompleted: progress.missionsCompleted,
+            kills: progress.kills,
+            bestTimeSec: progress.bestTimeSec,
+            updatedAt: this.fb.serverTimestamp()
+          };
+          await Promise.all([
+            this.fb.setDoc(this.fb.doc(this.db, 'users', this.user.uid), payload, { merge: true }),
+            this.fb.setDoc(this.fb.doc(this.db, 'leaderboard', this.user.uid), {
+              displayName: payload.displayName,
+              rank: payload.rank,
+              xp: payload.xp,
+              missionsCompleted: payload.missionsCompleted,
+              kills: payload.kills,
+              updatedAt: this.fb.serverTimestamp()
+            }, { merge: true })
+          ]);
+        },
+
+        async refreshLeaderboard() {
+          if (!this.ready) { renderLeaderboard([]); return; }
+          try {
+            const q = this.fb.query(this.fb.collection(this.db, 'leaderboard'), this.fb.orderBy('xp', 'desc'), this.fb.limit(10));
+            const snap = await this.fb.getDocs(q);
+            const rows = [];
+            snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+            renderLeaderboard(rows);
+          } catch { renderLeaderboard([]); }
+        },
+
+        async createRoom() {
+          if (!this.ready || !this.user) {
+            speech.announce('room.auth', 'سجّل الدخول بحساب Google أولاً لإنشاء غرفة أونلاين.', 'tactical', 0);
+            switchTab(this.ready ? 'account' : 'account');
+            return;
+          }
+          const code = 'BT-' + Math.floor(1000 + Math.random() * 9000);
+          state = createMissionState(Number(document.getElementById('mission-select').value || 0));
+          state.phase = 'uavRecon'; state.running = true; state.mode = 'fighter'; state.startedAt = Date.now();
+          await this.fb.setDoc(this.fb.doc(this.db, 'rooms', code), {
+            code,
+            hostUid: this.user.uid,
+            hostName: this.user.displayName || 'قائد المقاتلة',
+            guestUid: null,
+            guestName: null,
+            missionIdx: state.missionIdx,
+            phase: state.phase,
+            contacts: state.contacts,
+            lockedId: null,
+            lastRadio: { text: 'تم فتح الغرفة التكتيكية — بانتظار مشغّل المُسيّرة.', sender: 'النظام', ts: Date.now() },
+            updatedAt: this.fb.serverTimestamp()
+          });
+          this.attachRoom(code, 'host');
+          speech.announce('room.ok', `تم إنشاء الغرفة ${code}. أنت قائد المقاتلة صقر-٧. شارك الرمز مع صديقك.`, 'tactical', 0);
+          switchTab('cockpit');
+          renderAll();
+        },
+
+        async joinRoom(rawCode) {
+          const code = String(rawCode || '').trim().toUpperCase();
+          if (!code) return;
+          if (!this.ready || !this.user) {
+            speech.announce('room.auth', 'سجّل الدخول بحساب Google أولاً للانضمام للغرفة.', 'tactical', 0);
+            switchTab('account');
+            return;
+          }
+          const ref = this.fb.doc(this.db, 'rooms', code);
+          const snap = await this.fb.getDoc(ref);
+          if (!snap.exists()) {
+            speech.announce('room.missing', `الغرفة ${code} غير موجودة.`, 'critical', 0);
+            return;
+          }
+          await this.fb.updateDoc(ref, {
+            guestUid: this.user.uid,
+            guestName: this.user.displayName || 'مشغّل المُسيّرة',
+            lastRadio: { text: `${this.user.displayName || 'اللاعب الثاني'} انضم لتشغيل المُسيّرة عين الشبح-٢!`, sender: 'النظام', ts: Date.now() },
+            updatedAt: this.fb.serverTimestamp()
+          });
+          const data = snap.data();
+          state = createMissionState(data.missionIdx || 0);
+          state.phase = data.phase || 'uavRecon'; state.running = true; state.mode = 'uav';
+          state.contacts = data.contacts || state.contacts;
+          this.attachRoom(code, 'guest');
+          speech.announce('room.join', `انضممت للغرفة ${code} بدور مشغّل المُسيّرة عين الشبح-٢.`, 'tactical', 0);
+          switchTab('cockpit');
+          renderAll();
+        },
+
+        attachRoom(code, role) {
+          if (this.roomUnsub) this.roomUnsub();
+          this.roomCode = code; this.roomRole = role;
+          document.getElementById('online-active-room').classList.remove('hidden');
+          document.getElementById('active-room-code').textContent = code;
+          const badge = document.getElementById('room-active-badge');
+          badge.classList.remove('hidden');
+          badge.textContent = `أونلاين: ${code} (${role === 'host' ? 'مقاتلة' : 'مُسيّرة'})`;
+
+          this.roomUnsub = this.fb.onSnapshot(this.fb.doc(this.db, 'rooms', code), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data();
+            document.getElementById('active-room-players').textContent =
+              `المقاتلة: ${d.hostName || '—'} • المُسيّرة: ${d.guestName || 'بانتظار لاعب...'}`;
+            if (Array.isArray(d.contacts)) state.contacts = d.contacts;
+            if (d.phase) state.phase = d.phase;
+            if (d.lockedId !== undefined) state.fighter.lockedId = d.lockedId;
+            if (d.lastRadio && d.lastRadio.ts && d.lastRadio.ts > this.lastRadioTs) {
+              this.lastRadioTs = d.lastRadio.ts;
+              audio.playCue(true);
+              speech.announce('radio', `راديو ${d.lastRadio.sender}: ${d.lastRadio.text}`, 'tactical', 0);
+            }
+            renderCockpitAndRadar();
+          });
+        },
+
+        async syncRoom() {
+          if (!this.ready || !this.roomCode) return;
+          try {
+            await this.fb.updateDoc(this.fb.doc(this.db, 'rooms', this.roomCode), {
+              phase: state.phase,
+              contacts: state.contacts,
+              lockedId: state.fighter.lockedId,
+              updatedAt: this.fb.serverTimestamp()
+            });
+          } catch {}
+        },
+
+        async sendRadio(text) {
+          if (!this.ready || !this.roomCode || !this.user) {
+            speech.announce('radio.local', `نداء محلي: ${text}`, 'tactical', 0);
+            return;
+          }
+          await this.fb.updateDoc(this.fb.doc(this.db, 'rooms', this.roomCode), {
+            lastRadio: { text, sender: this.user.displayName || (this.roomRole === 'host' ? 'صقر-٧' : 'عين الشبح-٢'), ts: Date.now() },
+            updatedAt: this.fb.serverTimestamp()
+          });
+        },
+
+        async leaveRoom() {
+          if (this.roomUnsub) { this.roomUnsub(); this.roomUnsub = null; }
+          this.roomCode = null; this.roomRole = null;
+          document.getElementById('online-active-room').classList.add('hidden');
+          document.getElementById('room-active-badge').classList.add('hidden');
+          speech.announce('room.left', 'غادرت الغرفة الأونلاين.', 'tactical', 0);
+        }
+      };
+
+      // ===== Game Actions =====
       const actions = {
         startMission() {
-          state = defaultState(); state.phase = 'uavRecon'; state.running = true;
+          const idx = Number(document.getElementById('mission-select').value || 0);
+          const keepAI = state.aiWingman;
+          state = createMissionState(idx);
+          state.aiWingman = keepAI;
+          state.phase = 'uavRecon'; state.running = true; state.startedAt = Date.now();
+          if (cloud.roomRole === 'guest') state.mode = 'uav';
           audio.ensure(); audio.playCue(true); vibrate([40, 30, 60]);
-          speech.announce('start', 'بدأت عملية صدى الفجر. بدّل إلى المُسيّرة واستخدم الاستطلاع الصوتي لتحديد برج الرصد.', 'tactical', 0);
+          speech.announce('start', `بدأت ${state.missionName}. المرحلة ١: حدد الأهداف بالاستطلاع الصوتي بالمُسيّرة.`, 'tactical', 0);
+          cloud.syncRoom();
           renderAll();
         },
         switchMode(target) {
@@ -377,10 +790,11 @@
         cycleWeapon() { state.fighter.weapon = state.fighter.weapon === 'صاروخ جو-جو' ? 'مدفع رشاش' : 'صاروخ جو-جو'; speech.announce('wpn', `السلاح النشط: ${state.fighter.weapon}.`, 'tactical', 250); renderAll(); },
         lockNearest() {
           const list = computeReadings().filter(r => r.contact.affiliation !== 'friendly');
-          if (!list.length) { speech.announce('lock', 'لا توجد أهداف معادية.', 'tactical', 500); return; }
+          if (!list.length) { speech.announce('lock', 'لا توجد أهداف معادية.', 'tactical', 400); return; }
           const t = list[0]; state.fighter.lockedId = t.contact.id; state.focusedContactId = t.contact.id;
           audio.playPing(t, 1.0); vibrate([35, 30, 35]);
-          speech.announce('lock', `تم قفل ${t.contact.callsign} في ${t.sector}، مسافة ${fmtKm(t.dist)}.`, 'tactical', 300); renderAll();
+          speech.announce('lock', `تم قفل ${t.contact.callsign} في ${t.sector}، ${fmtKm(t.dist)}.`, 'tactical', 250);
+          cloud.syncRoom(); renderAll();
         },
         fireWeapon() {
           const t = state.contacts.find(c => c.id === state.fighter.lockedId && !c.destroyed);
@@ -388,23 +802,25 @@
           if (state.fighter.weapon === 'صاروخ جو-جو') { if (state.fighter.missiles <= 0) return; state.fighter.missiles--; }
           else { if (state.fighter.cannon < 30) return; state.fighter.cannon -= 30; }
           t.destroyed = true; t.threat = 0; state.fighter.lockedId = null;
+          progress.kills += 1; progress.xp += 35; saveLocalProgress();
           audio.playTone(180, 0.25, 'sawtooth', 0.2); vibrate([120, 40, 80]);
-          speech.announce('fire', `إطلاق ناجح وتدمير ${t.callsign}.`, 'tactical', 200);
-          evaluatePhase(); renderAll();
+          speech.announce('fire', `إطلاق ناجح وتدمير ${t.callsign}! (+35 XP)`, 'tactical', 200);
+          evaluatePhase(); cloud.syncRoom(); cloud.pushProgress(); renderAll();
         },
         deployFlares(n = 2) {
           if (state.fighter.flares <= 0) return;
           const used = Math.min(n, state.fighter.flares); state.fighter.flares -= used; state.fighter.flaresTimer = 4.5;
           state.contacts.forEach(c => { if (c.threat >= 3) { c.threat = 2; c.lockProgress = 0; } });
           audio.playTone(900, 0.06, 'triangle', 0.14); vibrate([30, 30, 30]);
-          speech.announce('flr', `تم نشر ${used} شعلة حرارية وتضليل القفل المعادي.`, 'tactical', 300); renderAll();
+          speech.announce('flr', `تم نشر ${used} شعلة حرارية وتضليل القفل المعادي.`, 'tactical', 300);
+          cloud.syncRoom(); renderAll();
         },
         uavScan(narrow = true) {
           state.uav.beamMode = narrow ? 'تركيز صوتي ضيق' : 'مسح عريض ٣٦٠°';
           let n = 0; state.contacts.forEach(c => { if (!c.destroyed && !c.identified) { c.identified = true; n++; } });
           audio.playCue(true); vibrate(40);
-          speech.announce('scan', n > 0 ? `تم تحديد ${n} هدف: برج الرصد-ألف.` : 'جميع الأهداف معرّفة حالياً.', 'tactical', 300);
-          evaluatePhase(); renderAll();
+          speech.announce('scan', n > 0 ? `تم تحديد ${n} هدف جديد وإرساله لبطاقات الرادار.` : 'جميع الأهداف معرّفة حالياً.', 'tactical', 300);
+          evaluatePhase(); cloud.syncRoom(); renderAll();
         },
         uavTrackNext() {
           const list = state.contacts.filter(c => !c.destroyed && c.affiliation !== 'friendly');
@@ -413,16 +829,18 @@
           const next = list[(idx + 1) % list.length];
           state.contacts.forEach(c => { c.tracked = c.id === next.id; });
           state.uav.trackedId = next.id; state.fighter.lockedId = next.id;
-          audio.playCue(true); speech.announce('trk', `تم تتبع ${next.callsign} وإرسال إحداثياته للمقاتلة.`, 'tactical', 300); renderAll();
+          audio.playCue(true); speech.announce('trk', `تم تتبع ${next.callsign} ومشاركة إحداثياته مع المقاتلة.`, 'tactical', 250);
+          cloud.syncRoom(); renderAll();
         },
         uavStrike() {
           const t = state.contacts.find(c => c.id === state.uav.trackedId && !c.destroyed);
           if (!t) { speech.announce('stk', 'تتبع هدفاً أولاً.', 'tactical', 400); return; }
-          if (state.uav.munitions <= 0) return;
+          if (state.uav.munitions <= 0) { speech.announce('stk', 'نفدت ذخائر المُسيّرة.', 'tactical', 400); return; }
           state.uav.munitions--; t.destroyed = true; t.threat = 0; state.uav.trackedId = null;
+          progress.kills += 1; progress.xp += 40; saveLocalProgress();
           audio.playTone(160, 0.28, 'sawtooth', 0.22); vibrate([100, 40, 100]);
-          speech.announce('stk', `ضربة ليزرية ناجحة وتدمير ${t.callsign}.`, 'tactical', 200);
-          evaluatePhase(); renderAll();
+          speech.announce('stk', `ضربة ليزرية ناجحة وتدمير ${t.callsign}! (+40 XP)`, 'tactical', 200);
+          evaluatePhase(); cloud.syncRoom(); cloud.pushProgress(); renderAll();
         },
         uavHopChannel() { state.uav.channel = (state.uav.channel % 12) + 1; state.uav.jammed = false; state.uav.signal = 92; speech.announce('hop', `تم القفز للقناة ${state.uav.channel}.`, 'tactical', 300); renderAll(); },
         uavToggleEco() { state.uav.ecoMode = !state.uav.ecoMode; speech.announce('eco', state.uav.ecoMode ? 'تفعيل وضع التوفير.' : 'الأداء القياسي.', 'tactical', 300); renderAll(); },
@@ -434,20 +852,68 @@
       };
 
       function evaluatePhase() {
-        const radar = state.contacts.find(c => c.id === 'radar-1');
-        const hostile = state.contacts.find(c => c.id === 'hostile-1');
-        if (state.phase === 'uavRecon' && radar.identified) {
+        const objectivesAlive = state.contacts.some(c => c.affiliation === 'objective' && !c.destroyed);
+        const objectivesUnidentified = state.contacts.some(c => c.affiliation === 'objective' && !c.destroyed && !c.identified);
+        const hostilesAlive = state.contacts.some(c => c.affiliation === 'hostile' && !c.destroyed);
+
+        if (state.phase === 'uavRecon' && !objectivesUnidentified) {
           state.phase = 'radarNeutralization';
-          speech.announce('p2', 'المرحلة ٢: تتبع برج الرصد-ألف ثم وجّه ضربة بالليزر أو بدّل للمقاتلة لضربه.', 'tactical', 200);
+          speech.announce('p2', 'المرحلة ٢: تتبع الأهداف الأرضية ووجّه ضربة بالليزر أو اقصفها بالمقاتلة.', 'tactical', 200);
         }
-        if (state.phase === 'radarNeutralization' && radar.destroyed) {
+        if (state.phase === 'radarNeutralization' && !objectivesAlive) {
           state.phase = 'interceptHostile'; state.uav.jammed = true;
-          speech.announce('p3', 'دُمّر برج الرصد! المرحلة ٣: عقرب-١ تقترب في الساعة ١٠:٣٠. انتقل للمقاتلة واعترضها.', 'critical', 200);
+          speech.announce('p3', 'دُمّرت محطات الرادار! المرحلة ٣: اعترض المقاتلات المعادية الآن.', 'critical', 200);
         }
-        if (radar.destroyed && hostile.destroyed) {
-          state.phase = 'completed'; state.running = false; audio.playCue(true);
-          speech.announce('done', 'اكتملت عملية صدى الفجر بنجاح!', 'critical', 200);
+        if (!objectivesAlive && !hostilesAlive) {
+          const sec = state.startedAt ? Math.round((Date.now() - state.startedAt) / 1000) : null;
+          state.phase = 'completed'; state.running = false;
+          progress.missionsCompleted += 1; progress.xp += state.xpReward;
+          if (sec && (progress.bestTimeSec == null || sec < progress.bestTimeSec)) progress.bestTimeSec = sec;
+          saveLocalProgress(); cloud.pushProgress(); cloud.refreshLeaderboard();
+          audio.playCue(true);
+          speech.announce('done', `اكتملت ${state.missionName} بنجاح! (+${state.xpReward} XP) وتم حفظ تقدمك.`, 'critical', 200);
         }
+      }
+
+      // ===== UI Rendering =====
+      function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+        ['cockpit', 'online', 'leaderboard', 'account'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        });
+        if (name === 'leaderboard') cloud.refreshLeaderboard();
+      }
+
+      function renderAccountStats() {
+        document.getElementById('stat-rank').textContent = rankForXP(progress.xp);
+        document.getElementById('stat-xp').textContent = progress.xp;
+        document.getElementById('stat-missions').textContent = progress.missionsCompleted;
+        document.getElementById('stat-kills').textContent = progress.kills;
+      }
+
+      function renderAccountUI() {
+        const logged = Boolean(cloud.user);
+        document.getElementById('account-name').textContent = logged ? `اللاعب: ${cloud.user.displayName || 'طيّار Blind Thunder'}` : 'اللاعب: طيّار ضيف (حفظ محلي)';
+        document.getElementById('account-email').textContent = logged ? `${cloud.user.email} — الحفظ السحابي نشط` : 'سجّل الدخول بحساب Google لمزامنة الرتبة والنقاط عبر كل أجهزتك.';
+        document.getElementById('btn-google-login').classList.toggle('hidden', logged);
+        document.getElementById('btn-google-top').textContent = logged ? (cloud.user.displayName?.split(' ')[0] || 'حسابي') : 'تسجيل الدخول بـ Google';
+        document.getElementById('btn-sync-cloud').classList.toggle('hidden', !logged);
+        document.getElementById('btn-google-logout').classList.toggle('hidden', !logged);
+        renderAccountStats();
+      }
+
+      function renderLeaderboard(rows) {
+        const box = document.getElementById('leaderboard-list');
+        if (!rows.length) {
+          box.innerHTML = `<div class="leader-row"><span>١. ${cloud.user ? esc(cloud.user.displayName) : 'أنت (طيّار محلي)'} — ${rankForXP(progress.xp)}</span><strong>${progress.xp} XP</strong></div>
+            <p class="muted">${cloud.ready ? 'لا توجد نتائج سحابية بعد — أكمل أول مهمة لتتصدر القائمة!' : 'اربط Firebase لعرض قائمة المتصدرين الحقيقية من جميع اللاعبين.'}</p>`;
+          return;
+        }
+        box.innerHTML = rows.map((r, i) => `
+          <div class="leader-row" role="listitem">
+            <span><strong>#${i + 1}</strong> ${esc(r.displayName || 'طيار')} <span class="muted">(${esc(r.rank || 'طيار')} • مهمات ${r.missionsCompleted || 0})</span></span>
+            <strong style="color:var(--primary);">${r.xp || 0} XP</strong>
+          </div>`).join('');
       }
 
       const actionRegistry = {
@@ -483,47 +949,40 @@
         sw.classList.toggle('hidden', state.phase === 'briefing');
         sw.textContent = `تبديل إلى ${state.mode === 'fighter' ? 'المُسيّرة' : 'المقاتلة'} (M)`;
 
-        const readings = computeReadings();
-        const box = document.getElementById('cockpit-cards');
+        const readings = computeReadings(), box = document.getElementById('cockpit-cards');
         if (state.mode === 'fighter') {
-          const f = state.fighter;
-          const locked = readings.find(r => r.contact.id === f.lockedId);
+          const f = state.fighter, locked = readings.find(r => r.contact.id === f.lockedId);
           box.innerHTML = [
-            cardHTML({ id: 'f-hdg', title: 'التوجيه والانعطاف', value: `الاتجاه ${qHeading(f.heading)}° (الهدف ${qHeading(f.targetHeading)}°)`, hint: 'اضبط ±15° عبر +/− أو الأسهم أعلى/أسفل.', adj: { inc: 'hdgPlus', dec: 'hdgMinus' }, list: [{ key: 'hdgRight45', text: 'انعطاف حاد يمين ٤٥°' }, { key: 'hdgLeft45', text: 'انعطاف حاد يسار ٤٥°' }, { key: 'immelmann', text: 'التفاف ١٨٠°' }, { key: 'switchToUAV', text: 'تبديل للمُسيّرة' }] }),
+            cardHTML({ id: 'f-hdg', title: 'التوجيه والانعطاف', value: `الاتجاه ${qHeading(f.heading)}° (الهدف ${qHeading(f.targetHeading)}°)`, hint: 'اضبط ±15° عبر +/− أو الأسهم أعلى/أسفل.', adj: { inc: 'hdgPlus', dec: 'hdgMinus' }, list: [{ key: 'hdgRight45', text: 'يمين ٤٥°' }, { key: 'hdgLeft45', text: 'يسار ٤٥°' }, { key: 'immelmann', text: 'التفاف ١٨٠°' }, { key: 'switchToUAV', text: 'تبديل للمُسيّرة' }] }),
             cardHTML({ id: 'f-alt', title: 'الارتفاع وزاوية الميل', value: `${qAlt(f.alt)} متر — ${f.isStalling ? 'تحذير انهيار رفع!' : 'مستقر'}`, hint: 'اضبط ±250 م أو استعد من Stall.', tone: f.isStalling ? 'critical' : 'normal', adj: { inc: 'altPlus', dec: 'altMinus' }, list: [{ key: 'altUp1000', text: 'صعود +١٠٠٠ م' }, { key: 'altDown500', text: 'هبوط −٥٠٠ م' }, { key: 'recoverStall', text: 'استعادة Stall' }] }),
             cardHTML({ id: 'f-spd', title: 'السرعة والدفع', value: `${qSpeed(f.speed)} عقدة • دفع ${Math.round(f.throttle)}%${f.afterburner ? ' • حارق لاحق' : ''}`, hint: 'اضبط الدفع ±10% أو بدّل الحارق اللاحق.', tone: f.afterburner ? 'warning' : 'normal', adj: { inc: 'thrPlus', dec: 'thrMinus' }, main: { key: 'toggleAB', text: f.afterburner ? 'إيقاف الحارق' : 'حارق لاحق' }, list: [{ key: 'toggleBrake', text: f.airBrake ? 'إغلاق الكابح' : 'كابح هوائي' }] }),
             cardHTML({ id: 'f-wpn', title: 'التسليح والإطلاق', value: `${f.weapon} • صواريخ ${f.missiles} • ${locked ? `مقفل على ${locked.contact.callsign}` : 'بدون قفل'}`, hint: 'اقفل أقرب هدف ثم أطلق.', tone: locked ? 'critical' : 'normal', main: { key: 'fireWeapon', text: 'إطلاق' }, list: [{ key: 'lockNearest', text: 'قفل أقرب هدف' }, { key: 'cycleWeapon', text: 'تبديل السلاح' }, { key: 'deployFlares2', text: 'نشر شعلات' }] }),
-            cardHTML({ id: 'f-flr', title: 'الشعلات الحرارية والإجراءات المضادة', value: `شعلات ${f.flares} • تشويش ${f.chaff}${f.flaresTimer > 0 ? ' • حماية نشطة' : ''}`, hint: 'انشر الشعلات عند تحذير القفل الراداري.', tone: f.flaresTimer > 0 ? 'active' : 'normal', main: { key: 'deployFlares2', text: 'نشر ٢ شعلة' }, list: [{ key: 'deployFlares4', text: 'دفعة ٤ شعلات' }] })
+            cardHTML({ id: 'f-flr', title: 'الشعلات الحرارية', value: `شعلات ${f.flares} • تشويش ${f.chaff}${f.flaresTimer > 0 ? ' • حماية نشطة' : ''}`, hint: 'انشر الشعلات عند تحذير القفل الراداري.', tone: f.flaresTimer > 0 ? 'active' : 'normal', main: { key: 'deployFlares2', text: 'نشر ٢ شعلة' }, list: [{ key: 'deployFlares4', text: 'دفعة ٤ شعلات' }] })
           ].join('');
         } else {
-          const u = state.uav;
-          const trk = readings.find(r => r.contact.id === u.trackedId);
+          const u = state.uav, trk = readings.find(r => r.contact.id === u.trackedId);
           box.innerHTML = [
-            cardHTML({ id: 'u-scan', title: 'الاستطلاع الصوتي بالمُسيّرة', value: `${u.beamMode} • ارتفاع ${qAlt(u.alt)} م`, hint: 'مسح ضيق لتحديد برج الرصد والأهداف.', tone: 'active', main: { key: 'uavScanNarrow', text: 'مسح ضيق' }, list: [{ key: 'uavScanWide', text: 'مسح عريض ٣٦٠°' }, { key: 'switchToFighter', text: 'تبديل للمقاتلة' }] }),
-            cardHTML({ id: 'u-trk', title: 'تتبع الأهداف وتحديد الليزر', value: trk ? `يتتبع ${trk.contact.callsign} (${trk.sector})` : 'لا يوجد هدف متتبَّع', hint: 'يُرسل الإحداثيات تلقائياً للمقاتلة.', tone: trk ? 'warning' : 'normal', main: { key: 'uavTrack', text: 'تتبع الهدف التالي' }, list: [{ key: 'uavStrike', text: 'ضربة بالليزر' }, { key: 'switchToFighter', text: 'قصف بالمقاتلة' }] }),
+            cardHTML({ id: 'u-scan', title: 'الاستطلاع الصوتي بالمُسيّرة', value: `${u.beamMode} • ارتفاع ${qAlt(u.alt)} م`, hint: 'مسح ضيق لتصنيف الأهداف المخفية.', tone: 'active', main: { key: 'uavScanNarrow', text: 'مسح ضيق' }, list: [{ key: 'uavScanWide', text: 'مسح عريض ٣٦٠°' }, { key: 'switchToFighter', text: 'تبديل للمقاتلة' }] }),
+            cardHTML({ id: 'u-trk', title: 'تتبع الأهداف والليزر', value: trk ? `يتتبع ${trk.contact.callsign} (${trk.sector})` : 'لا يوجد هدف متتبَّع', hint: 'يُرسل الإحداثيات تلقائياً للمقاتلة صقر-٧.', tone: trk ? 'warning' : 'normal', main: { key: 'uavTrack', text: 'تتبع الهدف التالي' }, list: [{ key: 'uavStrike', text: 'ضربة بالليزر' }, { key: 'switchToFighter', text: 'قصف بالمقاتلة' }] }),
             cardHTML({ id: 'u-stk', title: 'توجيه الضربات', value: `ذخائر موجهة: ${u.munitions}`, hint: 'أطلق ذخيرة ليزرية على الهدف المتتبَّع.', tone: trk ? 'critical' : 'normal', main: { key: 'uavStrike', text: 'إطلاق الضربة' } }),
-            cardHTML({ id: 'u-lnk', title: 'رابط البيانات ومقاومة التشويش', value: `إشارة ${Math.round(u.signal)}% • قناة ${u.channel}${u.jammed ? ' • تحذير تشويش!' : ''}`, hint: 'اقفز لقناة تردد جديدة عند التشويش.', tone: u.jammed ? 'critical' : 'active', main: { key: 'uavHop', text: 'القفز لقناة جديدة' } }),
-            cardHTML({ id: 'u-bat', title: 'البطارية والمدى', value: `${Math.round(u.battery)}% • استهلاك ${u.drainPerMin.toFixed(1)}%/د`, hint: 'فعّل وضع التوفير لإطالة التحليق.', tone: u.battery < 20 ? 'critical' : 'normal', main: { key: 'uavEco', text: u.ecoMode ? 'أداء قياسي' : 'وضع التوفير' } })
+            cardHTML({ id: 'u-lnk', title: 'رابط البيانات ومقاومة التشويش', value: `إشارة ${Math.round(u.signal)}% • قناة ${u.channel}${u.jammed ? ' • تشويش!' : ''}`, hint: 'اقفز لقناة تردد جديدة عند التشويش.', tone: u.jammed ? 'critical' : 'active', main: { key: 'uavHop', text: 'قفز قناة' } }),
+            cardHTML({ id: 'u-bat', title: 'البطارية والمدى', value: `${Math.round(u.battery)}% • ${u.drainPerMin.toFixed(1)}%/د`, hint: 'فعّل وضع التوفير لإطالة التحليق.', tone: u.battery < 20 ? 'critical' : 'normal', main: { key: 'uavEco', text: u.ecoMode ? 'أداء قياسي' : 'وضع التوفير' } })
           ].join('');
         }
 
         const rBox = document.getElementById('radar-cards');
         rBox.innerHTML = readings.length ? readings.map(r => {
-          const c = r.contact;
-          const aff = c.affiliation === 'hostile' ? 'معادٍ' : c.affiliation === 'friendly' ? 'حليف' : 'هدف مهمة';
+          const c = r.contact, aff = c.affiliation === 'hostile' ? 'معادٍ' : c.affiliation === 'friendly' ? 'حليف' : 'هدف مهمة';
           const cls = c.threat >= 3 ? 'tone-critical' : c.affiliation === 'hostile' ? 'tone-warning' : '';
           return `<button type="button" data-radar-id="${c.id}" class="radar-btn ${cls}">
             <div class="between" style="align-items:center;"><strong>${c.identified ? c.callsign : `هدف غير محدد (${r.sector})`}</strong><span>${fmtKm(r.dist)}</span></div>
             <div class="muted">${aff} • ${r.sector}${c.tracked ? ' • متتبَّع' : ''}${c.threat >= 3 ? ' • قفل راداري!' : ''}</div>
           </button>`;
         }).join('') : `<p class="muted">الرادار خالٍ — تم تطهير المجال الجوي.</p>`;
-
         document.getElementById('sweep-readout').textContent = `${Math.round(state.sweepAngle)}°`;
       }
 
-      function renderLog() {
-        document.getElementById('speech-log').innerHTML = speech.log.map(i => `<li class="${i.priority}">[${i.ts}] ${i.text}</li>`).join('');
-      }
+      function renderLog() { document.getElementById('speech-log').innerHTML = speech.log.map(i => `<li class="${i.priority}">[${i.ts}] ${esc(i.text)}</li>`).join(''); }
 
       function drawRadar() {
         const c = document.getElementById('radar-canvas'), ctx = c.getContext('2d');
@@ -563,8 +1022,9 @@
         document.getElementById('rotor-dialog').showModal();
       }
 
-      function renderAll() { renderCockpitAndRadar(); renderLog(); drawRadar(); }
+      function renderAll() { renderCockpitAndRadar(); renderAccountUI(); renderLog(); drawRadar(); }
 
+      // ===== Main Simulation Loop =====
       let lastTick = performance.now(), lastUi = 0;
       function tick(now) {
         const dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
@@ -579,22 +1039,42 @@
           u.heading = normAngle(u.heading + (u.ecoMode ? 4 : 7) * dt);
           u.battery = Math.max(0, u.battery - (u.drainPerMin / 60) * dt);
           u.signal += ((u.jammed ? 32 : 90) - u.signal) * Math.min(1, dt * 1.5);
+
+          // Optional AI Wingman UAV helper for solo play
+          if (state.aiWingman && state.mode === 'fighter') {
+            state.aiTimer += dt;
+            if (state.aiTimer > 6) {
+              state.aiTimer = 0;
+              const unid = state.contacts.find(c => !c.destroyed && !c.identified);
+              if (unid) {
+                unid.identified = true;
+                speech.announce('ai.scan', `المُسيّرة الآلية: رصدت وحددت موقع ${unid.callsign}!`, 'tactical', 0);
+                evaluatePhase();
+              } else if (!state.fighter.lockedId) {
+                const next = state.contacts.find(c => !c.destroyed && c.affiliation !== 'friendly');
+                if (next) {
+                  next.tracked = true; state.fighter.lockedId = next.id;
+                  speech.announce('ai.trk', `المُسيّرة الآلية: شاركت إحداثيات ${next.callsign} على قفلك!`, 'tactical', 0);
+                }
+              }
+            }
+          }
+
           state.contacts.forEach(c => {
             if (c.destroyed) return;
             c.x += c.vx * dt; c.z += c.vz * dt;
             if (state.phase === 'interceptHostile' && c.affiliation === 'hostile' && f.flaresTimer <= 0) {
-              c.lockProgress = Math.min(1, c.lockProgress + dt * 0.16);
+              c.lockProgress = Math.min(1, c.lockProgress + dt * 0.14);
               if (c.lockProgress > 0.6 && c.threat < 3) {
                 c.threat = 3; vibrate([80, 50, 80]);
-                speech.announce('lockWarn', 'تحذير حرج! قفل راداري من عقرب-١! انشر الشعلات الحرارية الآن.', 'critical', 2500);
+                speech.announce('lockWarn', `تحذير حرج! قفل راداري من ${c.callsign}! انشر الشعلات الحرارية.`, 'critical', 2800);
               }
             }
           });
           const prev = state.sweepAngle; state.sweepAngle = normAngle(state.sweepAngle + 120 * dt);
           const readings = computeReadings();
           readings.forEach(r => {
-            const b = r.relBearing;
-            const crossed = state.sweepAngle >= prev ? (b >= prev && b < state.sweepAngle) : (b >= prev || b < state.sweepAngle);
+            const b = r.relBearing, crossed = state.sweepAngle >= prev ? (b >= prev && b < state.sweepAngle) : (b >= prev || b < state.sweepAngle);
             if (crossed && now - (state.lastPinged[r.contact.id] || 0) > 1800) {
               state.lastPinged[r.contact.id] = now;
               audio.playPing(r, r.contact.id === state.focusedContactId ? 1.0 : r.contact.affiliation === 'hostile' ? 0.72 : 0.42);
@@ -606,18 +1086,60 @@
         drawRadar(); requestAnimationFrame(tick);
       }
 
+      // ===== Event Wiring =====
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.getElementById('btn-start').addEventListener('click', () => actions.startMission());
       document.getElementById('btn-switch-mode').addEventListener('click', () => actions.switchMode());
       document.getElementById('btn-audio').addEventListener('click', e => { audio.ensure(); const m = !audio.muted; audio.setMuted(m); e.target.textContent = m ? 'الصوت 3D: مكتوم' : 'الصوت 3D: يعمل'; });
-      document.getElementById('btn-tts').addEventListener('click', e => { speech.ttsEnabled = !speech.ttsEnabled; e.target.textContent = `قارئ الصوت العربي: ${speech.ttsEnabled ? 'مفعّل' : 'مغلق'}`; });
+      const ttsBtn = document.getElementById('btn-tts');
+      ttsBtn.textContent = `قارئ الصوت العربي: ${speech.ttsEnabled ? 'مفعّل' : 'مغلق'}`;
+      ttsBtn.addEventListener('click', e => {
+        speech.ttsEnabled = !speech.ttsEnabled; progress.ttsEnabled = speech.ttsEnabled; saveLocalProgress();
+        e.target.textContent = `قارئ الصوت العربي: ${speech.ttsEnabled ? 'مفعّل' : 'مغلق'}`;
+      });
       document.getElementById('btn-rotor').addEventListener('click', openRotor);
       document.getElementById('btn-close-rotor').addEventListener('click', () => document.getElementById('rotor-dialog').close());
       document.getElementById('cockpit-cards').addEventListener('click', e => { const b = e.target.closest('button[data-action]'); if (b && actionRegistry[b.dataset.action]) { audio.ensure(); actionRegistry[b.dataset.action](); } });
       document.getElementById('cockpit-cards').addEventListener('keydown', e => { const card = e.target.closest('article[data-card-id]'); if (!card) return; if (e.key === 'ArrowUp' && card.dataset.inc) { e.preventDefault(); actionRegistry[card.dataset.inc](); } else if (e.key === 'ArrowDown' && card.dataset.dec) { e.preventDefault(); actionRegistry[card.dataset.dec](); } });
       document.getElementById('radar-cards').addEventListener('click', e => { const b = e.target.closest('button[data-radar-id]'); if (b) actions.focusRadar(b.dataset.radarId); });
-      window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'r') openRotor(); else if (e.key.toLowerCase() === 'm' && state.phase !== 'briefing') actions.switchMode(); });
 
-      renderAll(); requestAnimationFrame(tick);
+      // Account & Cloud
+      document.getElementById('btn-google-top').addEventListener('click', () => cloud.user ? switchTab('account') : cloud.signInGoogle());
+      document.getElementById('btn-google-login').addEventListener('click', () => cloud.signInGoogle());
+      document.getElementById('btn-google-logout').addEventListener('click', () => cloud.signOut());
+      document.getElementById('btn-sync-cloud').addEventListener('click', async () => { await cloud.pushProgress(); speech.announce('sync', 'تمت مزامنة التقدم مع سحابة Google بنجاح.', 'tactical', 0); });
+      document.getElementById('btn-refresh-leaderboard').addEventListener('click', () => cloud.refreshLeaderboard());
+      document.getElementById('btn-save-firebase-cfg').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('firebase-json-input').value.trim());
+          localStorage.setItem(STORAGE_FB_OVERRIDE, JSON.stringify(parsed));
+          cloud.init();
+        } catch {
+          document.getElementById('firebase-cfg-status').textContent = 'صيغة JSON غير صحيحة. تأكد من نسخ الأقواس وعلامات التنصيص.';
+        }
+      });
+      document.getElementById('btn-clear-firebase-cfg').addEventListener('click', () => { localStorage.removeItem(STORAGE_FB_OVERRIDE); cloud.init(); });
+
+      // Online Rooms
+      document.getElementById('btn-create-room').addEventListener('click', () => cloud.createRoom());
+      document.getElementById('btn-join-room').addEventListener('click', () => cloud.joinRoom(document.getElementById('join-room-input').value));
+      document.getElementById('btn-leave-room').addEventListener('click', () => cloud.leaveRoom());
+      document.getElementById('btn-ai-wingman').addEventListener('click', e => {
+        state.aiWingman = !state.aiWingman;
+        e.target.textContent = `تفعيل المساعدة الآلية: ${state.aiWingman ? 'مفعّل' : 'مغلق'}`;
+        speech.announce('ai', state.aiWingman ? 'تم تفعيل المُسيّرة المرافقة الآلية.' : 'تم إيقاف المُسيّرة الآلية.', 'tactical', 0);
+      });
+      document.querySelectorAll('button[data-radio]').forEach(b => b.addEventListener('click', () => cloud.sendRadio(b.dataset.radio)));
+
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key.toLowerCase() === 'r') openRotor();
+        else if (e.key.toLowerCase() === 'm' && state.phase !== 'briefing') actions.switchMode();
+      });
+
+      renderAll();
+      cloud.init();
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
