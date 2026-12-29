@@ -194,6 +194,7 @@
               <option value="ab">معركة أركيد جوية (AB)</option>
               <option value="rb">معركة واقعية (RB • G-Force وذخيرة محدودة)</option>
               <option value="dom">السيطرة على المجال (Zone A / B)</option>
+              <option value="strike">تنفيذ الغارات — صواريخ وقنابل جو/أرض</option>
             </select>
             <select id="pace-select" aria-label="مهلة المناورة لـ VoiceOver" style="width:auto; min-width:185px;">
               <option value="18" selected>مهلة VoiceOver مريحة (18 ثانية)</option>
@@ -228,10 +229,11 @@
       <!-- Always-accessible Military Radio Comms Card -->
       <section id="radio-quick-panel" class="panel stack" style="gap:8px;" aria-label="بطاقة الاتصالات والراديو العسكري">
         <div class="between" style="align-items:center;">
-          <h2>الاتصالات والراديو العسكري (VHF)</h2>
-          <span id="radio-status-note" class="muted" style="margin:0;">يعمل عبر صوت الراديو + قارئ الشاشة VoiceOver / TTS</span>
+          <h2>الاتصالات والراديو العسكري المشفّر (VHF / WebRTC)</h2>
+          <span id="radio-status-note" class="muted" style="margin:0;">التردد المشفّر: مغلق — جاهز للربط بين اللاعبين</span>
         </div>
         <div class="row">
+          <button type="button" id="btn-ptt-quick" class="btn-warning">🎙️ تحدث بالتردد المشفّر (V)</button>
           <button type="button" class="btn-primary" data-comms="test">اختبار نطق وصوت الراديو</button>
           <button type="button" data-comms="awacs">طلب كشف من AWACS</button>
           <button type="button" data-comms="cover">طلب تغطية من رمح-٤</button>
@@ -268,19 +270,24 @@
 
           <div class="panel stack" style="gap:8px;">
             <div class="between" style="align-items:center;">
-              <h2>اختبار الأصوات والاتصالات</h2>
+              <h2>اختبار الأصوات المحيطية والراديو</h2>
               <button id="btn-comms-toggle" type="button">مؤثرات الراديو: مفعّلة</button>
             </div>
             <div class="row">
               <button type="button" data-sfx="flyby">مرور نفاثة (Flyby)</button>
+              <button type="button" data-sfx="apache">مروحية أمريكية Apache</button>
+              <button type="button" data-sfx="ka52">مروحية روسية Ka-52</button>
+              <button type="button" data-sfx="shahed">مُسيّرة شاهد-136</button>
+              <button type="button" data-sfx="bomb">قنبلة جو-أرض (صفير+انفجار)</button>
               <button type="button" data-sfx="boom">انفجار صوتي (Mach)</button>
               <button type="button" data-sfx="cannon">رشقة مدفع</button>
-              <button type="button" data-sfx="ir">صاروخ AIM-9X</button>
-              <button type="button" data-sfx="bvr">صاروخ AMRAAM</button>
-              <button type="button" data-sfx="meteor">صاروخ Meteor</button>
-              <button type="button" data-sfx="harm">صاروخ HARM</button>
-              <button type="button" data-sfx="hypersonic">صاروخ فرط صوتي</button>
+              <button type="button" data-sfx="ir">صاروخ AIM-9X / R-73</button>
+              <button type="button" data-sfx="bvr">صاروخ AMRAAM / R-77M</button>
+              <button type="button" data-sfx="r37m">صاروخ R-37M فرط صوتي</button>
+              <button type="button" data-sfx="harm">صاروخ HARM / Kh-31P</button>
+              <button type="button" data-sfx="hypersonic">كينجال Kinzhal</button>
               <button type="button" data-sfx="dogfight">اشتباك بعيد</button>
+              <button type="button" data-sfx="scrambled">تردد غير مطابق (تشويش)</button>
               <button type="button" data-sfx="radio">نداء راديو عسكري</button>
             </div>
           </div>
@@ -347,11 +354,30 @@
             </div>
             <button id="btn-leave-room" type="button" class="btn-danger">مغادرة الغرفة</button>
           </div>
+          <div class="card" style="background:var(--content); margin-top:6px;">
+            <h3>🔐 التردد الصوتي المشفّر بين اللاعبين (Live Voice WebRTC — DTLS-SRTP)</h3>
+            <p class="muted">يجب أن يضبط اللاعبان نفس التردد ونفس مفتاح التشفير للتحدث بالمايكروفون مباشرة بصوت راديو عسكري.</p>
+            <div class="hangar-grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));">
+              <label class="muted">التردد (MHz)
+                <input id="radio-freq-input" type="text" value="243.5" dir="ltr" aria-label="التردد بالميغاهيرتز" />
+              </label>
+              <label class="muted">مفتاح التشفير (PIN)
+                <input id="radio-key-input" type="text" maxlength="6" value="7741" dir="ltr" aria-label="مفتاح التشفير" />
+              </label>
+            </div>
+            <div class="row">
+              <button type="button" id="btn-voice-connect" class="btn-primary">تفعيل المايكروفون والربط المشفّر</button>
+              <button type="button" id="btn-ptt-room" class="btn-warning" disabled>🎙️ اضغط للتحدث (V)</button>
+              <button type="button" id="btn-voice-hangup" class="btn-danger hidden">قطع الصوت</button>
+              <span id="voice-link-status" class="badge badge-warn">غير متصل</span>
+            </div>
+            <audio id="remote-voice-audio" autoplay playsinline></audio>
+          </div>
           <div class="card-actions">
             <button type="button" data-radio="هاجموا النقطة A!">راديو: هاجموا النقطة A!</button>
             <button type="button" data-radio="قفل راداري — انشر الشعلات!">راديو: قفل راداري!</button>
             <button type="button" data-radio="أغطّيك — تراجع للإصلاح بالمطار!">راديو: غطّيتك!</button>
-            <button type="button" data-radio="هدف مدمّر — عمل ممتاز!">راديو: هدف مدمّر!</button>
+            <button type="button" data-radio="تم تنفيذ الغارة الأرضية — هدف مدمّر!">راديو: تم تنفيذ الغارة!</button>
           </div>
         </div>
         <p id="online-helper-msg" class="muted"></p>
@@ -449,50 +475,106 @@
       const rankForXP = (xp) => xp >= 2500 ? 'مارشال الجو' : xp >= 1400 ? 'عميد جوي' : xp >= 800 ? 'عقيد صوتي' : xp >= 400 ? 'رائد مقاتل' : xp >= 150 ? 'نقيب طيار' : 'ملازم صوتي';
       const vibrate = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
-      // ===== Modern Missile & Weapon Catalog =====
+      // ===== Modern US/Russian Missiles, Air-to-Ground Bombs & Kamikaze Catalog =====
       const MISSILE_SPECS = {
-        'AIM-9X Sidewinder (IR)': { key: 'aim9x', callout: 'Fox 2!', sfx: 'ir', minDmg: 68, maxDmg: 96, antiRadar: false },
-        'AIM-120D AMRAAM (BVR)': { key: 'aim120d', callout: 'Fox 3!', sfx: 'bvr', minDmg: 88, maxDmg: 122, antiRadar: false },
-        'Meteor BVRAAM (Ramjet)': { key: 'meteor', callout: 'Fox 3 Meteor!', sfx: 'meteor', minDmg: 105, maxDmg: 140, antiRadar: false },
-        'R-77M Adder (راداري)': { key: 'r77m', callout: 'Fox 3 Adder!', sfx: 'bvr', minDmg: 82, maxDmg: 115, antiRadar: false },
-        'AGM-88G HARM (مضاد رادار)': { key: 'harm', callout: 'Magnum!', sfx: 'harm', minDmg: 65, maxDmg: 88, antiRadar: true },
-        'AGM-114R Hellfire (ليزر)': { key: 'hellfire', callout: 'Rifle!', sfx: 'laser', minDmg: 85, maxDmg: 110, antiRadar: true },
-        'صاروخ فرط صوتي (Hypersonic)': { key: 'hypersonic', callout: 'Hypersonic Away!', sfx: 'hypersonic', minDmg: 135, maxDmg: 175, antiRadar: true }
+        'AIM-9X Sidewinder (IR)': { key: 'aim9x', callout: 'Fox 2!', sfx: 'ir', minDmg: 68, maxDmg: 96, antiRadar: false, airToGround: false },
+        'AIM-120D AMRAAM (BVR)': { key: 'aim120d', callout: 'Fox 3!', sfx: 'bvr', minDmg: 88, maxDmg: 122, antiRadar: false, airToGround: false },
+        'AIM-92 Stinger (مروحيات أمريكية IR)': { key: 'stinger', callout: 'Stinger Away!', sfx: 'ir', minDmg: 64, maxDmg: 90, antiRadar: false, airToGround: false },
+        'Meteor BVRAAM (Ramjet)': { key: 'meteor', callout: 'Fox 3 Meteor!', sfx: 'meteor', minDmg: 105, maxDmg: 140, antiRadar: false, airToGround: false },
+        'AGM-88G HARM (مضاد رادار أمريكي)': { key: 'harm', callout: 'Magnum!', sfx: 'harm', minDmg: 70, maxDmg: 95, antiRadar: true, airToGround: true },
+        'AGM-114R Hellfire (ليزر أمريكي)': { key: 'hellfire', callout: 'Rifle!', sfx: 'laser', minDmg: 85, maxDmg: 112, antiRadar: true, airToGround: true },
+        'GBU-38 JDAM (قنبلة ذكية جو/أرض)': { key: 'jdam', callout: 'Pickle! JDAM Away!', sfx: 'bomb', minDmg: 120, maxDmg: 155, antiRadar: true, airToGround: true },
+        // Russian Arsenal
+        'R-73 (حراري روسي IR)': { key: 'r73', callout: 'Fox 2! R-73!', sfx: 'ir', minDmg: 72, maxDmg: 102, antiRadar: false, airToGround: false },
+        'R-77M Adder (راداري روسي)': { key: 'r77m', callout: 'Fox 3 Adder!', sfx: 'bvr', minDmg: 84, maxDmg: 118, antiRadar: false, airToGround: false },
+        'R-37M (بعيد المدى فرط صوتي روسي)': { key: 'r37m', callout: 'Fox 3 Long! R-37M!', sfx: 'r37m', minDmg: 118, maxDmg: 152, antiRadar: false, airToGround: false },
+        'Kh-31P (مضاد رادار روسي)': { key: 'kh31p', callout: 'Magnum! Kh-31P!', sfx: 'harm', minDmg: 76, maxDmg: 105, antiRadar: true, airToGround: true },
+        'Kh-59MK2 (كروز جو/أرض روسي)': { key: 'kh59', callout: 'Bruiser! Kh-59!', sfx: 'meteor', minDmg: 115, maxDmg: 148, antiRadar: true, airToGround: true },
+        'Kh-47M2 Kinzhal (فرط صوتي روسي)': { key: 'hypersonic', callout: 'Kinzhal Away!', sfx: 'hypersonic', minDmg: 145, maxDmg: 190, antiRadar: true, airToGround: true },
+        'Vikhr-1 (ليزري مروحيات روسية)': { key: 'vikhr', callout: 'Vikhr Away!', sfx: 'laser', minDmg: 88, maxDmg: 116, antiRadar: true, airToGround: true },
+        'FAB-1500 UMPK (قنبلة انزلاقية روسية)': { key: 'fab1500', callout: 'Bombs Away! FAB-1500!', sfx: 'bomb', minDmg: 140, maxDmg: 185, antiRadar: true, airToGround: true },
+        // Kamikaze Dive
+        'انقضاض كاميكازي شاهد-136 (رأس 50 كجم)': { key: 'kamikaze', callout: 'تأكيد الانقضاض! شاهد-136!', sfx: 'shahed_dive', minDmg: 185, maxDmg: 240, antiRadar: true, airToGround: true }
       };
 
-      // ===== War Thunder-inspired Aircraft Tech Tree =====
+      const EMPTY_AMMO = () => ({
+        aim9x: 0, aim120d: 0, stinger: 0, meteor: 0, harm: 0, hellfire: 0, jdam: 0,
+        r73: 0, r77m: 0, r37m: 0, kh31p: 0, kh59: 0, hypersonic: 0, vikhr: 0, fab1500: 0, kamikaze: 0
+      });
+
+      // ===== War Thunder-inspired Aircraft, Helicopter & Drone Tech Tree =====
       const AIRCRAFT_TREE = [
         {
-          id: 'falcon-1', name: 'صقر-١', tier: 'I', role: 'اعتراضية رشيقة',
+          id: 'falcon-1', name: 'صقر-١', tier: 'I', kind: 'jet', role: 'مقاتلة اعتراضية خفيفة (جاهزة فوراً)',
           costRP: 0, costSL: 0,
           baseSpeed: 390, maxSpeed: 560, turnRate: 30, baseHull: 100,
           cannon: 480, rockets: 4, flares: 8, chaff: 6,
-          ammo: { aim9x: 2, aim120d: 0, meteor: 0, r77m: 0, harm: 0, hellfire: 0, hypersonic: 0 },
+          ammo: { ...EMPTY_AMMO(), aim9x: 2 },
           weapons: ['مدفع 20mm', 'صواريخ غير موجهة', 'AIM-9X Sidewinder (IR)']
         },
         {
-          id: 'thunder-2', name: 'رعد الشمال', tier: 'II', role: 'مقاتلة هجومية ومضادة للرادارات SEAD',
+          id: 'ah64-apache', name: 'AH-64E Apache', tier: 'II', kind: 'heli_us', role: 'مروحية هجومية أمريكية (دوار Apache + Hellfire)',
+          costRP: 90, costSL: 280,
+          baseSpeed: 165, maxSpeed: 215, turnRate: 36, baseHull: 135,
+          cannon: 650, rockets: 12, flares: 18, chaff: 10,
+          ammo: { ...EMPTY_AMMO(), hellfire: 8, stinger: 4 },
+          weapons: ['مدفع M230 30mm', 'AGM-114R Hellfire (ليزر أمريكي)', 'AIM-92 Stinger (مروحيات أمريكية IR)', 'صواريخ غير موجهة']
+        },
+        {
+          id: 'ka52-alligator', name: 'Ka-52 Alligator', tier: 'II', kind: 'heli_ru', role: 'مروحية هجومية روسية مزدوجة الدوار (Vikhr-1)',
+          costRP: 100, costSL: 300,
+          baseSpeed: 170, maxSpeed: 225, turnRate: 38, baseHull: 145,
+          cannon: 580, rockets: 14, flares: 20, chaff: 12,
+          ammo: { ...EMPTY_AMMO(), vikhr: 8, r73: 2 },
+          weapons: ['مدفع 2A42 30mm', 'Vikhr-1 (ليزري مروحيات روسية)', 'R-73 (حراري روسي IR)', 'صواريخ غير موجهة']
+        },
+        {
+          id: 'shahed-136', name: 'شاهد-136 (كاميكازي)', tier: 'II', kind: 'shahed', role: 'مُسيّرة انتحارية بصوت محركها المميّز (غارات أرضية)',
+          costRP: 60, costSL: 180,
+          baseSpeed: 185, maxSpeed: 245, turnRate: 24, baseHull: 75,
+          cannon: 0, rockets: 0, flares: 4, chaff: 2,
+          ammo: { ...EMPTY_AMMO(), kamikaze: 3 },
+          weapons: ['انقضاض كاميكازي شاهد-136 (رأس 50 كجم)']
+        },
+        {
+          id: 'thunder-2', name: 'رعد الشمال', tier: 'II', kind: 'jet', role: 'مقاتلة هجومية وغارات (JDAM + HARM)',
           costRP: 120, costSL: 350,
           baseSpeed: 480, maxSpeed: 710, turnRate: 24, baseHull: 140,
           cannon: 600, rockets: 8, flares: 16, chaff: 12,
-          ammo: { aim9x: 2, aim120d: 2, meteor: 0, r77m: 0, harm: 2, hellfire: 0, hypersonic: 0 },
-          weapons: ['مدفع 30mm', 'صواريخ غير موجهة', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'AGM-88G HARM (مضاد رادار)']
+          ammo: { ...EMPTY_AMMO(), aim9x: 2, aim120d: 2, harm: 2, jdam: 4 },
+          weapons: ['مدفع 30mm', 'صواريخ غير موجهة', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'AGM-88G HARM (مضاد رادار أمريكي)', 'GBU-38 JDAM (قنبلة ذكية جو/أرض)']
         },
         {
-          id: 'ghost-f16x', name: 'شبح السماء F-16X', tier: 'III', role: 'نفاثة جيل ٤.٥+ (WEP • BVR • فرط صوتي)',
+          id: 'su35s', name: 'Su-35S Flanker-E', tier: 'III', kind: 'jet_ru', role: 'مقاتلة روسية فائقة المناورة (R-73 • R-77M • R-37M)',
+          costRP: 240, costSL: 700,
+          baseSpeed: 620, maxSpeed: 1020, turnRate: 32, baseHull: 145,
+          cannon: 540, rockets: 6, flares: 26, chaff: 20,
+          ammo: { ...EMPTY_AMMO(), r73: 4, r77m: 4, r37m: 2, kh31p: 2, fab1500: 2 },
+          weapons: ['مدفع GSh-30-1 30mm', 'R-73 (حراري روسي IR)', 'R-77M Adder (راداري روسي)', 'R-37M (بعيد المدى فرط صوتي روسي)', 'Kh-31P (مضاد رادار روسي)', 'FAB-1500 UMPK (قنبلة انزلاقية روسية)']
+        },
+        {
+          id: 'ghost-f16x', name: 'شبح السماء F-16X', tier: 'III', kind: 'jet', role: 'نفاثة أمريكية متعددة المهام (JDAM • Meteor • BVR)',
           costRP: 300, costSL: 850,
           baseSpeed: 640, maxSpeed: 1040, turnRate: 28, baseHull: 130,
           cannon: 510, rockets: 4, flares: 30, chaff: 24,
-          ammo: { aim9x: 4, aim120d: 4, meteor: 2, r77m: 2, harm: 2, hellfire: 0, hypersonic: 2 },
-          weapons: ['مدفع فولكان 20mm', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'Meteor BVRAAM (Ramjet)', 'R-77M Adder (راداري)', 'AGM-88G HARM (مضاد رادار)', 'صاروخ فرط صوتي (Hypersonic)']
+          ammo: { ...EMPTY_AMMO(), aim9x: 4, aim120d: 4, meteor: 2, harm: 2, jdam: 4 },
+          weapons: ['مدفع فولكان 20mm', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'Meteor BVRAAM (Ramjet)', 'AGM-88G HARM (مضاد رادار أمريكي)', 'GBU-38 JDAM (قنبلة ذكية جو/أرض)']
         },
         {
-          id: 'ghosteye-uav', name: 'عين الشبح UAV', tier: 'IV', role: 'مُسيّرة استطلاع وضربات ليزرية SEAD',
+          id: 'su57', name: 'Su-57 Felon (شبح)', tier: 'IV', kind: 'jet_ru', role: 'مقاتلة شبح روسية جيل خامس (Kinzhal • Kh-59 • FAB-1500)',
+          costRP: 420, costSL: 1150,
+          baseSpeed: 680, maxSpeed: 1120, turnRate: 34, baseHull: 155,
+          cannon: 600, rockets: 4, flares: 34, chaff: 28,
+          ammo: { ...EMPTY_AMMO(), r73: 4, r77m: 4, r37m: 2, kh31p: 2, kh59: 2, hypersonic: 2, fab1500: 2 },
+          weapons: ['مدفع GSh-30-1 30mm', 'R-73 (حراري روسي IR)', 'R-77M Adder (راداري روسي)', 'R-37M (بعيد المدى فرط صوتي روسي)', 'Kh-31P (مضاد رادار روسي)', 'Kh-59MK2 (كروز جو/أرض روسي)', 'Kh-47M2 Kinzhal (فرط صوتي روسي)', 'FAB-1500 UMPK (قنبلة انزلاقية روسية)']
+        },
+        {
+          id: 'ghosteye-uav', name: 'عين الشبح UAV', tier: 'IV', kind: 'uav', role: 'مُسيّرة استطلاع وضربات ليزرية SEAD',
           costRP: 180, costSL: 500,
           baseSpeed: 290, maxSpeed: 410, turnRate: 22, baseHull: 95,
           cannon: 0, rockets: 0, flares: 18, chaff: 14,
-          ammo: { aim9x: 2, aim120d: 0, meteor: 0, r77m: 0, harm: 2, hellfire: 4, hypersonic: 0 },
-          weapons: ['AGM-114R Hellfire (ليزر)', 'AGM-88G HARM (مضاد رادار)', 'AIM-9X Sidewinder (IR)']
+          ammo: { ...EMPTY_AMMO(), hellfire: 4, harm: 2, aim9x: 2 },
+          weapons: ['AGM-114R Hellfire (ليزر أمريكي)', 'AGM-88G HARM (مضاد رادار أمريكي)', 'AIM-9X Sidewinder (IR)']
         }
       ];
 
@@ -646,11 +728,85 @@
             this.playSonicBoom();
             this.playNoiseBurst(0.85, 520, 0.45, 0.32, 0.04);
             this.playTone(95, 0.6, 'sawtooth', 0.16, 0.04, 310);
+          } else if (kind === 'r37m') {
+            this.playSonicBoom();
+            this.playNoiseBurst(0.7, 980, 0.6, 0.28, 0.02);
+            this.playTone(280, 0.55, 'sawtooth', 0.14, 0.02, 760);
+          } else if (kind === 'bomb') {
+            this.playBombDrop();
+          } else if (kind === 'shahed_dive') {
+            this.playShahedDive();
           } else {
             this.playNoiseBurst(0.6, 1080, 0.65, 0.25, 0);
             this.playTone(210, 0.22, 'sawtooth', 0.13, 0, 510);
             this.playTone(460, 0.35, 'triangle', 0.09, 0.1, 780);
           }
+        },
+        playBombDrop() {
+          if (!this.ensure() || this.muted) return;
+          // Falling bomb whistle -> massive shockwave ground explosion
+          this.playTone(1240, 0.92, 'sine', 0.11, 0, 210);
+          this.playNoiseBurst(0.9, 680, 1.4, 0.08, 0);
+          this.playNoiseBurst(0.75, 190, 0.55, 0.38, 0.92);
+          this.playTone(96, 0.65, 'sine', 0.26, 0.92, 28);
+          this.playNoiseBurst(0.55, 420, 0.7, 0.2, 1.15); // debris rumble
+        },
+        playHeliPass(side = 'us', dur = 2.0) {
+          if (!this.ensure() || this.muted) return;
+          const isRu = side === 'ru';
+          const rate = isRu ? 0.068 : 0.092; // Ka-52 coaxial faster chop vs Apache heavy slap
+          const blades = Math.floor(dur / rate);
+          for (let i = 0; i < blades; i++) {
+            const p = -0.85 + (1.7 * i) / Math.max(1, blades - 1);
+            const env = Math.sin((i / Math.max(1, blades - 1)) * Math.PI);
+            this.playNoiseBurst(isRu ? 0.042 : 0.056, isRu ? 260 : 185, 1.1, (0.19 + (isRu ? 0.03 : 0)) * (0.3 + 0.7 * env), i * rate, p);
+            this.playTone(isRu ? 72 : 52, 0.04, 'triangle', 0.09 * (0.3 + 0.7 * env), i * rate, 30);
+          }
+        },
+        playShahedBuzz(dur = 1.9, fromRight = true) {
+          if (!this.ensure() || this.muted) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const mod = this.ctx.createOscillator();
+          const modG = this.ctx.createGain();
+          const flt = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(98, t);
+          osc.frequency.linearRampToValueAtTime(118, t + dur * 0.65);
+          osc.frequency.linearRampToValueAtTime(84, t + dur);
+          mod.type = 'square'; mod.frequency.value = 28; // characteristic moped/two-stroke buzz
+          modG.gain.value = 0.065;
+          flt.type = 'bandpass'; flt.frequency.value = 390; flt.Q.value = 1.2;
+          g.gain.setValueAtTime(0.01, t);
+          g.gain.linearRampToValueAtTime(0.18, t + dur * 0.5);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          mod.connect(modG); modG.connect(g.gain);
+          osc.connect(flt); flt.connect(g);
+          if (this.ctx.createStereoPanner) {
+            const sp = this.ctx.createStereoPanner();
+            sp.pan.setValueAtTime(fromRight ? 0.9 : -0.9, t);
+            sp.pan.linearRampToValueAtTime(fromRight ? -0.9 : 0.9, t + dur);
+            g.connect(sp); sp.connect(this.master);
+          } else g.connect(this.master);
+          osc.start(t); mod.start(t);
+          osc.stop(t + dur + 0.04); mod.stop(t + dur + 0.04);
+        },
+        playShahedDive() {
+          if (!this.ensure() || this.muted) return;
+          this.playTone(112, 0.95, 'sawtooth', 0.16, 0, 290); // accelerating dive buzz
+          this.playNoiseBurst(0.85, 520, 0.9, 0.12, 0);
+          this.playNoiseBurst(0.85, 165, 0.5, 0.42, 0.96); // 50kg warhead impact
+          this.playTone(90, 0.7, 'sine', 0.28, 0.96, 24);
+        },
+        playScrambledRadio() {
+          if (!this.ensure() || this.muted) return;
+          this.playRadioSquelch(true);
+          for (let i = 0; i < 6; i++) {
+            this.playNoiseBurst(0.075, 900 + Math.random() * 1900, 3.2, 0.14, 0.08 + i * 0.085);
+            this.playTone(420 + Math.random() * 980, 0.055, 'square', 0.04, 0.09 + i * 0.085);
+          }
+          setTimeout(() => this.playRadioSquelch(false), 620);
         },
         playIRLockTone() {
           this.playTone(1580, 0.18, 'sawtooth', 0.085, 0, 1660);
@@ -760,16 +916,37 @@
           const nt = Math.max(0, Math.min(1, f.throttle / 100));
           const speedNorm = Math.max(0, Math.min(1, f.speed / 1000));
 
-          this.engineOsc.frequency.setTargetAtTime(52 + nt * 82 + (f.wep ? 30 : 0) + speedNorm * 35, t, 0.08);
-          this.engineGain.gain.setTargetAtTime(0.025 + nt * 0.05 + (f.wep ? 0.022 : 0), t, 0.08);
-          this.engineWhine.frequency.setTargetAtTime(340 + nt * 380 + (f.wep ? 180 : 0), t, 0.1);
-          this.whineGain.gain.setTargetAtTime(0.008 + nt * 0.018, t, 0.1);
-          this.windFilter.frequency.setTargetAtTime(240 + speedNorm * 680 + (f.wep ? 240 : 0), t, 0.1);
-          this.windGain.gain.setTargetAtTime(0.015 + speedNorm * 0.055 + (f.wep ? 0.045 : 0), t, 0.1);
+          const pKind = getPlaneDef().kind || 'jet';
+          const isHeli = pKind === 'heli_us' || pKind === 'heli_ru';
+          const isShahed = pKind === 'shahed';
+
+          if (isHeli) {
+            this.engineGain.gain.setTargetAtTime(0, t, 0.08);
+            this.whineGain.gain.setTargetAtTime(0.015, t, 0.08);
+            this.engineWhine.frequency.setTargetAtTime(pKind === 'heli_ru' ? 540 : 410, t, 0.1);
+            this.windGain.gain.setTargetAtTime(0.02 + speedNorm * 0.06, t, 0.1);
+            const chopPeriod = pKind === 'heli_ru' ? 68 : 94;
+            if (!this.lastRotor || now - this.lastRotor >= chopPeriod) {
+              this.lastRotor = now;
+              this.playNoiseBurst(0.042, pKind === 'heli_ru' ? 250 : 180, 1.1, 0.09 + nt * 0.07);
+            }
+          } else if (isShahed) {
+            this.engineOsc.frequency.setTargetAtTime(96 + nt * 24, t, 0.08);
+            this.engineGain.gain.setTargetAtTime(Math.sin(t * 54) > 0 ? 0.06 : 0.02, t, 0.02);
+            this.whineGain.gain.setTargetAtTime(0, t, 0.08);
+            this.windGain.gain.setTargetAtTime(0.018 + speedNorm * 0.04, t, 0.1);
+          } else {
+            this.engineOsc.frequency.setTargetAtTime(52 + nt * 82 + (f.wep ? 30 : 0) + speedNorm * 35, t, 0.08);
+            this.engineGain.gain.setTargetAtTime(0.025 + nt * 0.05 + (f.wep ? 0.022 : 0), t, 0.08);
+            this.engineWhine.frequency.setTargetAtTime(340 + nt * 380 + (f.wep ? 180 : 0), t, 0.1);
+            this.whineGain.gain.setTargetAtTime(0.008 + nt * 0.018, t, 0.1);
+            this.windFilter.frequency.setTargetAtTime(240 + speedNorm * 680 + (f.wep ? 240 : 0), t, 0.1);
+            this.windGain.gain.setTargetAtTime(0.015 + speedNorm * 0.055 + (f.wep ? 0.045 : 0), t, 0.1);
+          }
           this.stallGain.gain.setTargetAtTime(f.isStalling ? (Math.sin(t * 28) > 0 ? 0.12 : 0.03) : 0, t, 0.04);
 
-          // Sonic boom crossing Mach 1 (~660 knots)
-          if (f.speed >= 660 && !this.machBroken) {
+          // Sonic boom crossing Mach 1 (~660 knots) for jets only
+          if (!isHeli && !isShahed && f.speed >= 660 && !this.machBroken) {
             this.machBroken = true;
             this.playSonicBoom();
             speech.announce('mach', 'اختراق حاجز الصوت! Mach 1!', 'tactical', 0);
@@ -790,10 +967,14 @@
             this.lastHeartbeat = now;
             this.playTone(68, 0.12, 'sine', 0.16);
           }
-          // Periodic ambient dogfight & enemy flyby cues for live airspace realism
-          if (now - this.lastFlyby > 14000) {
+          // Diverse spatial ambient passes: Jet flyby, Apache, Ka-52, Shahed-136!
+          if (now - this.lastFlyby > 13500) {
             this.lastFlyby = now;
-            this.playEnemyFlyby(Math.random() > 0.5);
+            const pick = Math.random();
+            if (pick < 0.35) this.playEnemyFlyby(Math.random() > 0.5);
+            else if (pick < 0.58) this.playHeliPass('us', 1.6);
+            else if (pick < 0.8) this.playHeliPass('ru', 1.6);
+            else this.playShahedBuzz(1.7, Math.random() > 0.5);
           }
           if (now - this.lastDogfight > 11000) {
             this.lastDogfight = now;
@@ -920,11 +1101,22 @@
       }
 
       function spawnWave(mode) {
+        if (mode === 'strike') {
+          return [
+            { id: 'g-sam-1', callsign: 'بطارية دفاع جوي S-400', kind: 'دفاع جوي أرضي', affiliation: 'objective', hp: 140, maxHp: 140, stateTag: 'سليم', threat: 2, identified: true, tracked: false, destroyed: false, x: 2600, y: 80, z: 7800, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'g-arm-1', callsign: 'رتل دبابات مدرّعة', kind: 'هدف أرضي مدرّع', affiliation: 'objective', hp: 160, maxHp: 160, stateTag: 'سليم', threat: 1, identified: true, tracked: false, destroyed: false, x: -2900, y: 20, z: 6800, vx: 12, vz: -8, lockProgress: 0 },
+            { id: 'g-dep-1', callsign: 'مستودع وقود وذخيرة', kind: 'منشأة أرضية', affiliation: 'objective', hp: 180, maxHp: 180, stateTag: 'سليم', threat: 0, identified: true, tracked: false, destroyed: false, x: 4800, y: 30, z: 9800, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'g-bunk-1', callsign: 'مقر قيادة محصّن', kind: 'هدف استراتيجي محصّن', affiliation: 'objective', hp: 210, maxHp: 210, stateTag: 'سليم', threat: 1, identified: false, tracked: false, destroyed: false, x: -4600, y: 40, z: 10200, vx: 0, vz: 0, lockProgress: 0 },
+            { id: 'e-sh-1', callsign: 'مُسيّرة شاهد-136 معادية', kind: 'كاميكازي', affiliation: 'hostile', hp: 65, maxHp: 65, stateTag: 'سليم', threat: 2, identified: true, tracked: false, destroyed: false, x: -1200, y: 750, z: 8900, vx: 22, vz: -52, lockProgress: 0 },
+            { id: 'a-ap-1', callsign: 'أباتشي-٣ (حليف أمريكي)', kind: 'مروحية هجومية حليفة', affiliation: 'friendly', hp: 120, maxHp: 120, stateTag: 'سليم', threat: 0, identified: true, tracked: false, destroyed: false, x: 1800, y: 420, z: 2400, vx: 6, vz: 25, lockProgress: 0 }
+          ];
+        }
         const list = [
-          { id: 'e-jet-1', callsign: 'عقرب-١', kind: 'مقاتلة', affiliation: 'hostile', hp: 100, maxHp: 100, stateTag: 'سليم', threat: 1, identified: true, tracked: false, destroyed: false, x: -4800, y: 3400, z: 9600, vx: 42, vz: -58, lockProgress: 0 },
-          { id: 'e-jet-2', callsign: 'برق-٢', kind: 'مقاتلة', affiliation: 'hostile', hp: 120, maxHp: 120, stateTag: 'سليم', threat: 1, identified: mode === 'ab', tracked: false, destroyed: false, x: 5600, y: 3900, z: 10500, vx: -45, vz: -55, lockProgress: 0 },
-          { id: 'e-sam-1', callsign: 'بطارية رادار-ألف', kind: 'دفاع جوي', affiliation: 'objective', hp: 90, maxHp: 90, stateTag: 'سليم', threat: 2, identified: false, tracked: false, destroyed: false, x: 2400, y: 180, z: 8200, vx: 0, vz: 0, lockProgress: 0 },
-          { id: 'a-wing-1', callsign: 'رمح-٤', kind: 'طائرة حليفة', affiliation: 'friendly', hp: 100, maxHp: 100, stateTag: 'سليم', threat: 0, identified: true, tracked: false, destroyed: false, x: 2600, y: 3300, z: 2200, vx: 10, vz: 48, lockProgress: 0 }
+          { id: 'e-jet-1', callsign: 'Su-35S معادية', kind: 'مقاتلة روسية', affiliation: 'hostile', hp: 130, maxHp: 130, stateTag: 'سليم', threat: 1, identified: true, tracked: false, destroyed: false, x: -4800, y: 3600, z: 9600, vx: 44, vz: -58, lockProgress: 0 },
+          { id: 'e-heli-1', callsign: 'Ka-52 Alligator معادية', kind: 'مروحية روسية', affiliation: 'hostile', hp: 120, maxHp: 120, stateTag: 'سليم', threat: 1, identified: mode === 'ab', tracked: false, destroyed: false, x: 5200, y: 650, z: 8600, vx: -18, vz: -22, lockProgress: 0 },
+          { id: 'e-sh-1', callsign: 'شاهد-136 كاميكازي', kind: 'مُسيّرة انتحارية', affiliation: 'hostile', hp: 65, maxHp: 65, stateTag: 'سليم', threat: 2, identified: true, tracked: false, destroyed: false, x: 1200, y: 900, z: 9800, vx: -12, vz: -48, lockProgress: 0 },
+          { id: 'e-sam-1', callsign: 'بطارية رادار S-400', kind: 'دفاع جوي', affiliation: 'objective', hp: 110, maxHp: 110, stateTag: 'سليم', threat: 2, identified: false, tracked: false, destroyed: false, x: 2400, y: 120, z: 8200, vx: 0, vz: 0, lockProgress: 0 },
+          { id: 'a-wing-1', callsign: 'AH-64E Apache (حليف)', kind: 'مروحية أمريكية حليفة', affiliation: 'friendly', hp: 130, maxHp: 130, stateTag: 'سليم', threat: 0, identified: true, tracked: false, destroyed: false, x: 2600, y: 480, z: 2200, vx: 8, vz: 26, lockProgress: 0 }
         ];
         if (mode === 'rb') list[1].identified = false;
         return list;
@@ -1137,12 +1329,14 @@
         async createRoom() {
           if (!this.ready || !this.user) { switchTab('account'); speech.announce('r.auth', 'سجّل الدخول بـ Google أولاً لإنشاء غرفة أونلاين.', 'tactical', 0); return; }
           const code = 'BT-' + Math.floor(1000 + Math.random() * 9000);
-          state = createEmptyBattle(document.getElementById('mode-select').value);
+          const mode = document.getElementById('mode-select').value;
+          state = createEmptyBattle(mode);
           state.running = true;
           await this.fb.setDoc(this.fb.doc(this.db, 'rooms', code), {
             code, hostUid: this.user.uid, hostName: this.user.displayName || 'قائد المقاتلة',
-            guestUid: null, guestName: null, contacts: state.contacts,
+            guestUid: null, guestName: null, mode, contacts: state.contacts,
             allyTickets: state.allyTickets, enemyTickets: state.enemyTickets, lockedId: null,
+            rtcOffer: null, rtcAnswer: null, hostIce: [], guestIce: [], radioChannel: null,
             lastRadio: { text: 'تم فتح السرب — بانتظار مشغّل المُسيّرة.', sender: 'النظام', ts: Date.now() },
             updatedAt: this.fb.serverTimestamp()
           });
@@ -1153,9 +1347,10 @@
           if (!code || !this.ready || !this.user) { switchTab('account'); return; }
           const ref = this.fb.doc(this.db, 'rooms', code), snap = await this.fb.getDoc(ref);
           if (!snap.exists()) { speech.announce('r.404', `الغرفة ${code} غير موجودة.`, 'critical', 0); return; }
+          const d = snap.data();
           await this.fb.updateDoc(ref, { guestUid: this.user.uid, guestName: this.user.displayName || 'مشغّل المُسيّرة', updatedAt: this.fb.serverTimestamp() });
-          state = createEmptyBattle('ab'); state.running = true; state.viewMode = 'uav';
-          state.contacts = snap.data().contacts || state.contacts;
+          state = createEmptyBattle(d.mode || 'ab'); state.running = true; state.viewMode = 'uav';
+          state.contacts = d.contacts || state.contacts;
           this.attachRoom(code, 'guest'); switchTab('battle'); renderAll();
         },
         attachRoom(code, role) {
@@ -1173,9 +1368,10 @@
             if (d.enemyTickets != null) state.enemyTickets = d.enemyTickets;
             if (d.lastRadio && d.lastRadio.ts > this.lastRadioTs) {
               this.lastRadioTs = d.lastRadio.ts;
-              speech.announce('radio', `راديو ${d.lastRadio.sender}: ${d.lastRadio.text}`, 'tactical', 0);
+              speech.announce('radio', `راديو ${d.lastRadio.sender}: ${d.lastRadio.text}`, 'tactical', 0, true);
             }
-            renderCockpitAndRadar();
+            voiceRadio.handleRoomSnapshot(d, role);
+            renderCockpitAndRadar(false);
           });
         },
         async syncRoom() {
@@ -1183,14 +1379,176 @@
           try { await this.fb.updateDoc(this.fb.doc(this.db, 'rooms', this.roomCode), { contacts: state.contacts, allyTickets: state.allyTickets, enemyTickets: state.enemyTickets, lockedId: state.fighter.lockedId, updatedAt: this.fb.serverTimestamp() }); } catch {}
         },
         async sendRadio(text) {
-          if (!this.ready || !this.roomCode || !this.user) { speech.announce('rad', `نداء: ${text}`, 'tactical', 0); return; }
+          if (!this.ready || !this.roomCode || !this.user) { speech.announce('rad', `نداء: ${text}`, 'tactical', 0, true, true); return; }
           await this.fb.updateDoc(this.fb.doc(this.db, 'rooms', this.roomCode), { lastRadio: { text, sender: this.user.displayName || 'طيار', ts: Date.now() }, updatedAt: this.fb.serverTimestamp() });
         },
         async leaveRoom() {
+          voiceRadio.hangup();
           if (this.roomUnsub) { this.roomUnsub(); this.roomUnsub = null; }
           this.roomCode = null; this.roomRole = null;
           document.getElementById('online-active-room').classList.add('hidden');
           document.getElementById('room-active-badge').classList.add('hidden');
+        }
+      };
+
+      // ===== Real Encrypted-Frequency Live Voice Radio (WebRTC DTLS-SRTP + VHF Bandpass Filter) =====
+      const voiceRadio = {
+        pc: null, localStream: null, micTrack: null, txActive: false,
+        connectedChannel: null, appliedRemoteIce: new Set(), iceQueue: [],
+        setStatus(text, tone = 'warn') {
+          const b = document.getElementById('voice-link-status');
+          const n = document.getElementById('radio-status-note');
+          if (b) { b.textContent = text; b.className = `badge badge-${tone}`; }
+          if (n) n.textContent = `التردد المشفّر: ${text}`;
+        },
+        getChannelKey() {
+          const freq = (document.getElementById('radio-freq-input')?.value || '243.5').trim();
+          const pin = (document.getElementById('radio-key-input')?.value || '7741').trim();
+          return `${freq}::${pin}`;
+        },
+        async hashChannel(raw) {
+          if (crypto?.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            return [...new Uint8Array(buf)].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+          }
+          return raw;
+        },
+        async connect() {
+          if (!cloud.ready || !cloud.roomCode) {
+            switchTab('online');
+            speech.announce('vr.noroom', 'افتح غرفة أونلاين أو انضم برمز صديقك أولاً لتشغيل الاتصال الصوتي المباشر المشفّر.', 'tactical', 0, true, true);
+            return;
+          }
+          if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+            this.setStatus('المتصفح لا يدعم WebRTC', 'err');
+            speech.announce('vr.nosup', 'هذا المتصفح لا يدعم المايكروفون المباشر WebRTC.', 'critical', 0, true);
+            return;
+          }
+          try {
+            audio.ensure();
+            const chanHash = await this.hashChannel(this.getChannelKey());
+            this.connectedChannel = chanHash;
+            this.localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+            this.micTrack = this.localStream.getAudioTracks()[0];
+            this.micTrack.enabled = false; // Push-to-Talk starts muted!
+
+            this.pc = new RTCPeerConnection({
+              iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }]
+            });
+            this.pc.addTrack(this.micTrack, this.localStream);
+
+            this.pc.ontrack = (ev) => {
+              const el = document.getElementById('remote-voice-audio');
+              if (el && ev.streams[0]) {
+                el.srcObject = ev.streams[0];
+                el.play().catch(() => {});
+              }
+              this.setStatus('متصل ومشفّر (DTLS-SRTP)', 'ok');
+              audio.playRadioSquelch(true);
+              speech.announce('vr.ok', 'تم ربط التردد المشفّر بنجاح! اضغط V أو زر التحدث للتواصل المباشر.', 'tactical', 0, true);
+            };
+
+            const isHost = cloud.roomRole === 'host';
+            const iceField = isHost ? 'hostIce' : 'guestIce';
+            this.pc.onicecandidate = async (ev) => {
+              if (ev.candidate && cloud.roomCode) {
+                try {
+                  this.iceQueue.push(ev.candidate.toJSON());
+                  await cloud.fb.updateDoc(cloud.fb.doc(cloud.db, 'rooms', cloud.roomCode), {
+                    [iceField]: this.iceQueue.slice(-15)
+                  });
+                } catch {}
+              }
+            };
+
+            if (isHost) {
+              const offer = await this.pc.createOffer();
+              await this.pc.setLocalDescription(offer);
+              await cloud.fb.updateDoc(cloud.fb.doc(cloud.db, 'rooms', cloud.roomCode), {
+                radioChannel: chanHash,
+                rtcOffer: { type: offer.type, sdp: offer.sdp },
+                rtcAnswer: null,
+                hostIce: [],
+                guestIce: []
+              });
+              this.setStatus('بانتظار الطيار الثاني على نفس التردد...', 'warn');
+            } else {
+              await cloud.fb.updateDoc(cloud.fb.doc(cloud.db, 'rooms', cloud.roomCode), {
+                guestRadioChannel: chanHash
+              });
+              this.setStatus('جارٍ مطابقة التردد والتشفير...', 'warn');
+            }
+
+            document.getElementById('btn-ptt-room').disabled = false;
+            document.getElementById('btn-voice-hangup').classList.remove('hidden');
+            speech.announce('vr.wait', 'تم تفعيل المايكروفون المشفّر! استخدم زر اضغط للتحدث أو حرف V.', 'tactical', 0, true);
+          } catch (err) {
+            this.setStatus('فشل المايكروفون', 'err');
+            speech.announce('vr.err', `تعذّر تفعيل المايكروفون: ${err.message}`, 'critical', 0, true);
+          }
+        },
+        async handleRoomSnapshot(d, role) {
+          if (!this.pc || !this.connectedChannel) return;
+          try {
+            // Frequency / Encryption Key check (both sides)
+            if (role === 'guest' && d.radioChannel && d.radioChannel !== this.connectedChannel) {
+              this.setStatus('تردد/مفتاح غير مطابق — مشوّش!', 'err');
+              audio.playScrambledRadio();
+              speech.announce('vr.mismatch', 'تشويش! مفتاح التشفير أو التردد لا يطابق قائد السرب!', 'critical', 4000);
+              return;
+            }
+            if (role === 'host' && d.guestRadioChannel && d.guestRadioChannel !== this.connectedChannel) {
+              this.setStatus('اللاعب الثاني على تردد/مفتاح خاطئ!', 'err');
+              audio.playScrambledRadio();
+              speech.announce('vr.mismatch.h', 'تشويش! اللاعب الثاني أدخل تردداً أو مفتاح تشفير مختلفاً!', 'critical', 4000);
+              return;
+            }
+            if (role === 'guest' && d.rtcOffer && !this.pc.currentRemoteDescription) {
+              await this.pc.setRemoteDescription(new RTCSessionDescription(d.rtcOffer));
+              const ans = await this.pc.createAnswer();
+              await this.pc.setLocalDescription(ans);
+              await cloud.fb.updateDoc(cloud.fb.doc(cloud.db, 'rooms', cloud.roomCode), {
+                rtcAnswer: { type: ans.type, sdp: ans.sdp }
+              });
+            }
+            if (role === 'host' && d.rtcAnswer && !this.pc.currentRemoteDescription) {
+              await this.pc.setRemoteDescription(new RTCSessionDescription(d.rtcAnswer));
+            }
+            const remoteIce = role === 'host' ? (d.guestIce || []) : (d.hostIce || []);
+            for (const cand of remoteIce) {
+              const id = JSON.stringify(cand);
+              if (!this.appliedRemoteIce.has(id) && this.pc.remoteDescription) {
+                this.appliedRemoteIce.add(id);
+                await this.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+              }
+            }
+          } catch {}
+        },
+        togglePTT() {
+          if (!this.micTrack) {
+            this.connect();
+            return;
+          }
+          this.txActive = !this.txActive;
+          this.micTrack.enabled = this.txActive;
+          audio.playRadioSquelch(this.txActive);
+          const txt = this.txActive ? '🔴 إرسال صوتي مفتوح (اضغط للإغلاق)' : '🎙️ اضغط للتحدث (V)';
+          const rBtn = document.getElementById('btn-ptt-room');
+          const qBtn = document.getElementById('btn-ptt-quick');
+          if (rBtn) rBtn.textContent = txt;
+          if (qBtn) qBtn.textContent = txt;
+        },
+        hangup() {
+          if (this.localStream) { this.localStream.getTracks().forEach(t => t.stop()); this.localStream = null; }
+          if (this.pc) { this.pc.close(); this.pc = null; }
+          this.micTrack = null; this.txActive = false; this.connectedChannel = null; this.appliedRemoteIce.clear(); this.iceQueue = [];
+          const rBtn = document.getElementById('btn-ptt-room');
+          const qBtn = document.getElementById('btn-ptt-quick');
+          const hBtn = document.getElementById('btn-voice-hangup');
+          if (rBtn) { rBtn.disabled = true; rBtn.textContent = '🎙️ اضغط للتحدث (V)'; }
+          if (qBtn) qBtn.textContent = '🎙️ تحدث بالتردد المشفّر (V)';
+          if (hBtn) hBtn.classList.add('hidden');
+          this.setStatus('غير متصل', 'warn');
         }
       };
 
@@ -1206,8 +1564,8 @@
           speech.unlock();
           audio.playTone(520, 0.08, 'sine', 0.12); audio.playTone(780, 0.12, 'sine', 0.14, 0.08);
           vibrate([40, 30, 60]);
-          const modeName = mode === 'ab' ? 'معركة أركيد جوية' : mode === 'rb' ? 'معركة واقعية' : 'السيطرة على المجال (Zone A وB)';
-          speech.announce('start', `إقلاع بطائرة ${state.planeName}! ${modeName}. مهلة المناورة مضبوطة على ${state.maneuverWindowSec} ثانية.`, 'tactical', 0, true);
+          const modeName = mode === 'ab' ? 'معركة أركيد جوية' : mode === 'rb' ? 'معركة واقعية' : mode === 'strike' ? 'وضع تنفيذ الغارات — صواريخ وقنابل جو/أرض' : 'السيطرة على المجال (Zone A وB)';
+          speech.announce('start', `إقلاع بـ ${state.planeName}! ${modeName}. مهلة المناورة مضبوطة على ${state.maneuverWindowSec} ثانية.`, 'tactical', 0, true);
           renderAll();
         },
         togglePause(forceVal = null) {
@@ -1599,7 +1957,7 @@
         document.getElementById('enemy-tickets-bar').style.width = `${(state.enemyTickets / 1000) * 100}%`;
         document.getElementById('battle-timer').textContent = fmtTime(state.elapsed);
         document.getElementById('active-plane-badge').textContent = `${state.planeName} (المرتبة ${state.planeTier})`;
-        document.getElementById('phase-badge').textContent = state.ended ? 'انتهت المعركة' : state.paused ? 'إيقاف تكتيكي للمناورة' : state.running ? (state.mode === 'rb' ? 'معركة واقعية نشطة' : state.mode === 'dom' ? 'السيطرة على المجال' : 'معركة أركيد نشطة') : 'في الحظيرة — جاهز';
+        document.getElementById('phase-badge').textContent = state.ended ? 'انتهت المعركة' : state.paused ? 'إيقاف تكتيكي للمناورة' : state.running ? (state.mode === 'rb' ? 'معركة واقعية نشطة' : state.mode === 'strike' ? 'غارة جو/أرض نشطة' : state.mode === 'dom' ? 'السيطرة على المجال' : 'معركة أركيد نشطة') : 'في الحظيرة — جاهز';
         const sw = document.getElementById('btn-switch-uav');
         sw.classList.toggle('hidden', !state.running);
         sw.textContent = state.viewMode === 'fighter' ? 'تشغيل المُسيّرة (M)' : `عودة لـ ${state.planeName} (M)`;
@@ -1728,10 +2086,10 @@
 
       // ===== Simulation Loop =====
       const AWACS_CHATTER = [
-        'AWACS: هدف معادٍ يحلّق على ارتفاع متوسط في القطاع الشمالي.',
-        'رمح-٤: أغطّي جناحك الأيمن — جاهز للاشتباك!',
-        'AWACS: تذكير تكتيكي — استخدم AGM-88G HARM ضد بطاريات الرادار.',
-        'رمح-٤: تم رصد اشتباك جوي قريب — راقب تحذير RWR!'
+        'AWACS: رصد مقاتلة Su-35S روسية على ارتفاع متوسط في القطاع الشمالي.',
+        'أباتشي-٣: أغطّي الارتفاع المنخفض ضد Ka-52 ورتل الدبابات!',
+        'AWACS: تحذير — مُسيّرة شاهد-136 كاميكازي تحلّق بصوت منخفض باتجاه المجال!',
+        'AWACS: للغارات الأرضية استخدم قنابل FAB-1500 أو GBU-38 JDAM أو صواريخ HARM/Kh-31P ضد S-400.'
       ];
       let lastTick = performance.now(), lastUi = 0;
       function tick(now) {
@@ -1946,6 +2304,11 @@
       document.getElementById('btn-ai-wingman').addEventListener('click', e => { state.aiWingman = !state.aiWingman; e.target.textContent = `المساعدة الآلية: ${state.aiWingman ? 'مفعّل' : 'مغلق'}`; });
       document.querySelectorAll('button[data-radio]').forEach(b => b.addEventListener('click', () => { audio.ensure(); speech.unlock(); cloud.sendRadio(b.dataset.radio); }));
 
+      document.getElementById('btn-voice-connect').addEventListener('click', () => voiceRadio.connect());
+      document.getElementById('btn-ptt-room').addEventListener('click', () => voiceRadio.togglePTT());
+      document.getElementById('btn-ptt-quick').addEventListener('click', () => voiceRadio.togglePTT());
+      document.getElementById('btn-voice-hangup').addEventListener('click', () => voiceRadio.hangup());
+
       document.getElementById('btn-comms-toggle').addEventListener('click', e => {
         audio.ensure();
         audio.commsSfx = !audio.commsSfx;
@@ -1957,21 +2320,27 @@
         speech.unlock();
         const k = b.dataset.sfx;
         if (k === 'flyby') audio.playEnemyFlyby(Math.random() > 0.5);
+        else if (k === 'apache') audio.playHeliPass('us', 2.2);
+        else if (k === 'ka52') audio.playHeliPass('ru', 2.2);
+        else if (k === 'shahed') audio.playShahedBuzz(2.1, Math.random() > 0.5);
+        else if (k === 'bomb') audio.playBombDrop();
         else if (k === 'boom') audio.playSonicBoom();
         else if (k === 'cannon') audio.playCannonBurst();
         else if (k === 'ir') { audio.playIRLockTone(); setTimeout(() => audio.playMissileLaunch('ir'), 200); }
         else if (k === 'bvr') audio.playMissileLaunch('bvr');
-        else if (k === 'meteor') audio.playMissileLaunch('meteor');
+        else if (k === 'r37m') audio.playMissileLaunch('r37m');
         else if (k === 'harm') audio.playMissileLaunch('harm');
         else if (k === 'hypersonic') audio.playMissileLaunch('hypersonic');
         else if (k === 'dogfight') audio.playDogfightAmbience();
-        else if (k === 'radio') speech.announce('sfx.radio', 'رمح-٤: Fox 3! تم إطلاق AMRAAM على هدف في الساعة ١٢ — تغطية جاهزة!', 'tactical', 0, true, true);
+        else if (k === 'scrambled') { audio.playScrambledRadio(); speech.announce('sfx.scr', 'تشويش! تردد أو مفتاح تشفير غير مطابق!', 'tactical', 0); }
+        else if (k === 'radio') speech.announce('sfx.radio', 'Su-35S تم رصدها! أباتشي-٣ على التردد المشفّر — تغطية جاهزة!', 'tactical', 0, true, true);
       }));
 
       window.addEventListener('keydown', e => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
         const k = e.key.toLowerCase();
         if (k === 'r') openRotor();
+        else if (k === 'v') voiceRadio.togglePTT();
         else if (k === 'p' && state.running) actions.togglePause();
         else if (k === 'm' && state.running) actions.switchView();
         else if (k === 'f' && state.running) actions.deployFlares(2);
