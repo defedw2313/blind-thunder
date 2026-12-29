@@ -349,6 +349,11 @@
           </div>
         </div>
 
+        <div id="auth-error-banner" class="card tone-critical hidden" role="alert" aria-live="assertive">
+          <strong id="auth-error-title">تنبيه تسجيل الدخول</strong>
+          <p id="auth-error-text" class="muted" style="color:var(--fg); margin:0;"></p>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-box"><div class="muted">الرتبة</div><div id="stat-rank" class="stat-num" style="font-size:0.95rem;">ملازم صوتي</div></div>
           <div class="stat-box"><div class="muted">معارك منتصرة</div><div id="stat-wins" class="stat-num">0</div></div>
@@ -388,7 +393,7 @@
     <div id="rotor-items" class="stack" style="gap:8px;"></div>
   </dialog>
 
-  <script src="./firebase-config.js"></script>
+  <script src="./firebase-config.js?v=5"></script>
   <script>
     (() => {
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -851,17 +856,65 @@
       const cloud = {
         ready: false, app: null, auth: null, db: null, fb: null, user: null,
         roomCode: null, roomRole: null, roomUnsub: null, lastRadioTs: 0,
+        showAuthError(title, text, isWarning = false) {
+          const box = document.getElementById('auth-error-banner');
+          const t = document.getElementById('auth-error-title');
+          const p = document.getElementById('auth-error-text');
+          if (box && t && p) {
+            box.classList.remove('hidden', 'tone-critical', 'tone-warning', 'tone-active');
+            box.classList.add(isWarning ? 'tone-warning' : 'tone-critical');
+            t.textContent = title;
+            p.textContent = text;
+          }
+          speech.announce('aerr', text, isWarning ? 'tactical' : 'critical', 0, true);
+        },
+        clearAuthError() {
+          const box = document.getElementById('auth-error-banner');
+          if (box) box.classList.add('hidden');
+        },
         getConfig() {
-          try { const ov = localStorage.getItem(STORAGE_FB); if (ov) return JSON.parse(ov); } catch {}
+          try {
+            const ov = localStorage.getItem(STORAGE_FB);
+            if (ov) {
+              const parsed = JSON.parse(ov);
+              if (this.isCfg(parsed)) return parsed;
+              localStorage.removeItem(STORAGE_FB);
+            }
+          } catch {
+            try { localStorage.removeItem(STORAGE_FB); } catch {}
+          }
           return window.BLIND_THUNDER_FIREBASE_CONFIG || null;
         },
         isCfg(c) { return c && c.apiKey && !String(c.apiKey).startsWith('REPLACE_') && c.projectId && !String(c.projectId).startsWith('REPLACE_'); },
+        describeAuthError(err) {
+          const code = err?.code || '';
+          if (code === 'auth/unauthorized-domain') {
+            return 'النطاق غير مصرح به في Firebase! افتح Firebase Console ← Authentication ← Settings ← Authorized domains وأضف: defedw2313.github.io (بدون https:// وبدون مسار).';
+          }
+          if (code === 'auth/operation-not-allowed') {
+            return 'تسجيل الدخول بـ Google غير مفعّل بعد! افتح Firebase Console ← Authentication ← Sign-in method ← Google ← اضغط Enable واختر بريد الدعم ثم Save.';
+          }
+          if (code === 'auth/popup-blocked') {
+            return 'المتصفح منع النافذة المنبثقة (Popup). اسمح بالنوافذ المنبثقة للموقع أو اضغط الزر مرة أخرى ليتم استخدام إعادة التوجيه.';
+          }
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            return 'تم إغلاق نافذة تسجيل الدخول قبل الإكمال. حاول مرة أخرى واختر حساب Google.';
+          }
+          if (code === 'auth/web-storage-unsupported' || code === 'auth/network-request-failed') {
+            return 'تعذّر الاتصال بخدمة Google أو تخزين الجلسة (تحقق من الإنترنت أو إيقاف التصفح الخفي / مانع التتبع).';
+          }
+          if (code === 'auth/configuration-not-found') {
+            return 'خدمة Authentication غير مهيّأة في مشروع blindthunder بعد. افتح Firebase Console ← Authentication واضغط Get started ثم فعّل Google.';
+          }
+          return `خطأ دخول Google (${code || 'unknown'}): ${err?.message || 'غير معروف'}`;
+        },
         async init() {
           const cfg = this.getConfig();
           const b = document.getElementById('cloud-badge');
           const ob = document.getElementById('online-status-badge');
           const msg = document.getElementById('firebase-cfg-status');
           const help = document.getElementById('online-helper-msg');
+          this.clearAuthError();
           if (!this.isCfg(cfg)) {
             this.ready = false;
             b.textContent = 'حفظ محلي'; b.className = 'badge badge-warn';
@@ -871,17 +924,19 @@
             renderLeaderboard([]); return;
           }
           try {
-            const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+            const [{ initializeApp, getApps, getApp }, authMod, fsMod] = await Promise.all([
               import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
               import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
               import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
             ]);
             this.fb = { ...authMod, ...fsMod };
-            this.app = initializeApp(cfg);
+            this.app = getApps().length ? getApp() : initializeApp(cfg);
             this.auth = authMod.getAuth(this.app);
+            if (authMod.setPersistence && authMod.browserLocalPersistence) {
+              await authMod.setPersistence(this.auth, authMod.browserLocalPersistence).catch(() => {});
+            }
             this.db = fsMod.getFirestore(this.app);
             this.ready = true;
-            // Optional Firebase Analytics (non-blocking if ad-blocker stops it)
             if (cfg.measurementId) {
               import('https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js')
                 .then(m => { try { m.getAnalytics(this.app); } catch {} })
@@ -893,30 +948,61 @@
             help.textContent = 'سجّل الدخول بـ Google ثم افتح غرفة أو انضم برمز صديقك للعب الثنائي الأونلاين.';
             authMod.onAuthStateChanged(this.auth, async (u) => {
               this.user = u; renderAccountUI();
-              if (u) { await this.mergeProgress(); await this.refreshLeaderboard(); }
+              if (u) {
+                this.clearAuthError();
+                try {
+                  await this.mergeProgress();
+                  await this.refreshLeaderboard();
+                } catch (fsErr) {
+                  this.showAuthError(
+                    'تم تسجيل الدخول بـ Google — لكن قاعدة البيانات غير جاهزة',
+                    `نجح دخولك بحساب ${u.email}، لكن تعذّر الحفظ في Firestore (${fsErr?.code || 'error'}). تأكد من إنشاء Firestore Database ونشر ملف firestore.rules ثم اضغط «مزامنة الآن».`,
+                    true
+                  );
+                }
+              }
             });
-            authMod.getRedirectResult(this.auth).catch(() => {});
+            // Surface redirect errors instead of swallowing them silently
+            authMod.getRedirectResult(this.auth).catch((err) => {
+              if (err && err.code) {
+                switchTab('account');
+                this.showAuthError('تعذّر إكمال تسجيل الدخول بـ Google', this.describeAuthError(err));
+              }
+            });
             this.refreshLeaderboard();
           } catch (e) {
             this.ready = false; b.textContent = 'خطأ اتصال'; b.className = 'badge badge-err';
-            msg.textContent = `تعذّر الاتصال: ${e.message}`;
+            msg.textContent = `تعذّر الاتصال بـ Firebase: ${e.message}`;
+            this.showAuthError('خطأ في تهيئة Firebase', `تعذّر تحميل مكتبات Firebase: ${e.message}. تأكد من الاتصال بالإنترنت وعدم حجب gstatic.com.`);
           }
         },
         async signInGoogle() {
-          if (!this.ready) { switchTab('account'); speech.announce('needfb', 'أضف إعدادات Firebase أولاً من تبويب حساب Google والحفظ.', 'tactical', 0); return; }
+          if (!this.ready) {
+            switchTab('account');
+            this.showAuthError('Firebase غير متصل', 'أضف إعدادات Firebase أولاً أو أعد تحميل الصفحة للاتصال بمشروع blindthunder.');
+            return;
+          }
+          this.clearAuthError();
           const provider = new this.fb.GoogleAuthProvider();
-          try { await this.fb.signInWithPopup(this.auth, provider); }
-          catch (err) {
+          provider.setCustomParameters({ prompt: 'select_account' });
+          try {
+            await this.fb.signInWithPopup(this.auth, provider);
+          } catch (err) {
             if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-              await this.fb.signInWithRedirect(this.auth, provider);
-            } else if (err.code === 'auth/unauthorized-domain') {
-              speech.announce('aerr', 'أضف النطاق defedw2313.github.io في Firebase Console -> Authentication -> Settings -> Authorized domains.', 'critical', 0, true);
-            } else if (err.code === 'auth/operation-not-allowed') {
-              speech.announce('aerr', 'فعّل خيار Google داخل Firebase Console -> Authentication -> Sign-in method.', 'critical', 0, true);
-            } else speech.announce('aerr', `خطأ دخول Google: ${err.message}`, 'critical', 0, true);
+              try {
+                this.showAuthError('جارٍ التحويل لصفحة Google...', 'المتصفح حجب النافذة المنبثقة — سيتم تحويلك الآن لتسجيل الدخول.', true);
+                await this.fb.signInWithRedirect(this.auth, provider);
+              } catch (redErr) {
+                switchTab('account');
+                this.showAuthError('فشل تسجيل الدخول بـ Google', this.describeAuthError(redErr));
+              }
+            } else {
+              switchTab('account');
+              this.showAuthError('فشل تسجيل الدخول بـ Google', this.describeAuthError(err));
+            }
           }
         },
-        async signOut() { if (this.roomCode) await this.leaveRoom(); if (this.auth) await this.fb.signOut(this.auth); this.user = null; renderAccountUI(); },
+        async signOut() { if (this.roomCode) await this.leaveRoom(); if (this.auth) await this.fb.signOut(this.auth); this.user = null; this.clearAuthError(); renderAccountUI(); },
         async mergeProgress() {
           if (!this.ready || !this.user) return;
           const snap = await this.fb.getDoc(this.fb.doc(this.db, 'users', this.user.uid));
@@ -1620,7 +1706,15 @@
       document.getElementById('btn-google-top').addEventListener('click', () => cloud.user ? switchTab('account') : cloud.signInGoogle());
       document.getElementById('btn-google-login').addEventListener('click', () => cloud.signInGoogle());
       document.getElementById('btn-google-logout').addEventListener('click', () => cloud.signOut());
-      document.getElementById('btn-sync-cloud').addEventListener('click', async () => { await cloud.pushProgress(); speech.announce('sync', 'تمت مزامنة التقدم بنجاح.', 'tactical', 0); });
+      document.getElementById('btn-sync-cloud').addEventListener('click', async () => {
+        try {
+          await cloud.pushProgress();
+          cloud.clearAuthError();
+          speech.announce('sync', 'تمت مزامنة التقدم مع سحابة Google بنجاح.', 'tactical', 0, true);
+        } catch (err) {
+          cloud.showAuthError('تعذّرت المزامنة مع Firestore', `الخطأ (${err?.code || 'error'}): تأكد من نشر firestore.rules داخل Firestore Database ← Rules.`);
+        }
+      });
       document.getElementById('btn-refresh-leaderboard').addEventListener('click', () => cloud.refreshLeaderboard());
       document.getElementById('btn-save-firebase-cfg').addEventListener('click', () => {
         try { localStorage.setItem(STORAGE_FB, JSON.stringify(JSON.parse(document.getElementById('firebase-json-input').value.trim()))); cloud.init(); }
