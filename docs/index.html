@@ -224,8 +224,27 @@
           </div>
 
           <div class="panel">
-            <h2>سجل المعركة وVoiceOver (Killfeed)</h2>
+            <h2>سجل المعركة والراديو (Killfeed)</h2>
             <ul id="speech-log" class="log"></ul>
+          </div>
+
+          <div class="panel stack" style="gap:8px;">
+            <div class="between" style="align-items:center;">
+              <h2>اختبار الأصوات والاتصالات</h2>
+              <button id="btn-comms-toggle" type="button">مؤثرات الراديو: مفعّلة</button>
+            </div>
+            <div class="row">
+              <button type="button" data-sfx="flyby">مرور نفاثة (Flyby)</button>
+              <button type="button" data-sfx="boom">انفجار صوتي (Mach)</button>
+              <button type="button" data-sfx="cannon">رشقة مدفع</button>
+              <button type="button" data-sfx="ir">صاروخ AIM-9X</button>
+              <button type="button" data-sfx="bvr">صاروخ AMRAAM</button>
+              <button type="button" data-sfx="meteor">صاروخ Meteor</button>
+              <button type="button" data-sfx="harm">صاروخ HARM</button>
+              <button type="button" data-sfx="hypersonic">صاروخ فرط صوتي</button>
+              <button type="button" data-sfx="dogfight">اشتباك بعيد</button>
+              <button type="button" data-sfx="radio">نداء راديو عسكري</button>
+            </div>
           </div>
         </aside>
       </div>
@@ -338,12 +357,21 @@
         </div>
 
         <div class="card">
-          <h3>إعداد ربط Firebase / Google Sign-In</h3>
-          <p class="muted">الصق كائن <strong>Firebase Web Config</strong> (JSON) للتجربة الفورية أو ضعه في <code>docs/firebase-config.js</code> على GitHub.</p>
+          <h3>إعداد ربط Firebase / Google Sign-In (المشروع: blindthunder)</h3>
+          <p class="muted">
+            تم تضمين إعدادات <strong>blindthunder</strong> في <code>docs/firebase-config.js</code> تلقائياً.
+            لتفعيل الدخول والحفظ السحابي بالكامل تأكد من:
+            تفعيل <strong>Google</strong> في
+            <a href="https://console.firebase.google.com/project/blindthunder/authentication/providers" target="_blank" rel="noopener" style="color:var(--primary);">Authentication Providers</a>
+            • إضافة النطاق <code>defedw2313.github.io</code> في Authorized domains • ونشر
+            <a href="https://github.com/defedw2313/blind-thunder/blob/main/firestore.rules" target="_blank" rel="noopener" style="color:var(--primary);">ملف firestore.rules</a>
+            داخل
+            <a href="https://console.firebase.google.com/project/blindthunder/firestore/rules" target="_blank" rel="noopener" style="color:var(--primary);">قواعد Firestore</a>.
+          </p>
           <textarea id="firebase-json-input" rows="4" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
           <div class="row">
-            <button id="btn-save-firebase-cfg" type="button" class="btn-primary">حفظ وإعادة الاتصال</button>
-            <button id="btn-clear-firebase-cfg" type="button">مسح الإعدادات المحلية</button>
+            <button id="btn-save-firebase-cfg" type="button" class="btn-primary">حفظ إعداد مخصص</button>
+            <button id="btn-clear-firebase-cfg" type="button">استخدام إعدادات المشروع الأساسية</button>
           </div>
           <p id="firebase-cfg-status" class="muted"></p>
         </div>
@@ -378,35 +406,50 @@
       const rankForXP = (xp) => xp >= 2500 ? 'مارشال الجو' : xp >= 1400 ? 'عميد جوي' : xp >= 800 ? 'عقيد صوتي' : xp >= 400 ? 'رائد مقاتل' : xp >= 150 ? 'نقيب طيار' : 'ملازم صوتي';
       const vibrate = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
+      // ===== Modern Missile & Weapon Catalog =====
+      const MISSILE_SPECS = {
+        'AIM-9X Sidewinder (IR)': { key: 'aim9x', callout: 'Fox 2!', sfx: 'ir', minDmg: 68, maxDmg: 96, antiRadar: false },
+        'AIM-120D AMRAAM (BVR)': { key: 'aim120d', callout: 'Fox 3!', sfx: 'bvr', minDmg: 88, maxDmg: 122, antiRadar: false },
+        'Meteor BVRAAM (Ramjet)': { key: 'meteor', callout: 'Fox 3 Meteor!', sfx: 'meteor', minDmg: 105, maxDmg: 140, antiRadar: false },
+        'R-77M Adder (راداري)': { key: 'r77m', callout: 'Fox 3 Adder!', sfx: 'bvr', minDmg: 82, maxDmg: 115, antiRadar: false },
+        'AGM-88G HARM (مضاد رادار)': { key: 'harm', callout: 'Magnum!', sfx: 'harm', minDmg: 65, maxDmg: 88, antiRadar: true },
+        'AGM-114R Hellfire (ليزر)': { key: 'hellfire', callout: 'Rifle!', sfx: 'laser', minDmg: 85, maxDmg: 110, antiRadar: true },
+        'صاروخ فرط صوتي (Hypersonic)': { key: 'hypersonic', callout: 'Hypersonic Away!', sfx: 'hypersonic', minDmg: 135, maxDmg: 175, antiRadar: true }
+      };
+
       // ===== War Thunder-inspired Aircraft Tech Tree =====
       const AIRCRAFT_TREE = [
         {
-          id: 'falcon-1', name: 'صقر-١', tier: 'I', role: 'اعتراضية مروحية رشيقة',
+          id: 'falcon-1', name: 'صقر-١', tier: 'I', role: 'اعتراضية رشيقة',
           costRP: 0, costSL: 0,
-          baseSpeed: 390, maxSpeed: 540, turnRate: 30, baseHull: 100,
-          cannon: 480, rockets: 4, irMissiles: 0, bvrMissiles: 0, flares: 0,
-          weapons: ['مدفع 20mm', 'صواريخ غير موجهة']
+          baseSpeed: 390, maxSpeed: 560, turnRate: 30, baseHull: 100,
+          cannon: 480, rockets: 4, flares: 8, chaff: 6,
+          ammo: { aim9x: 2, aim120d: 0, meteor: 0, r77m: 0, harm: 0, hellfire: 0, hypersonic: 0 },
+          weapons: ['مدفع 20mm', 'صواريخ غير موجهة', 'AIM-9X Sidewinder (IR)']
         },
         {
-          id: 'thunder-2', name: 'رعد الشمال', tier: 'II', role: 'مقاتلة هجومية مدرّعة',
+          id: 'thunder-2', name: 'رعد الشمال', tier: 'II', role: 'مقاتلة هجومية ومضادة للرادارات SEAD',
           costRP: 120, costSL: 350,
-          baseSpeed: 480, maxSpeed: 680, turnRate: 24, baseHull: 140,
-          cannon: 600, rockets: 8, irMissiles: 2, bvrMissiles: 0, flares: 12,
-          weapons: ['مدفع 30mm', 'صواريخ غير موجهة', 'صاروخ حراري IR']
+          baseSpeed: 480, maxSpeed: 710, turnRate: 24, baseHull: 140,
+          cannon: 600, rockets: 8, flares: 16, chaff: 12,
+          ammo: { aim9x: 2, aim120d: 2, meteor: 0, r77m: 0, harm: 2, hellfire: 0, hypersonic: 0 },
+          weapons: ['مدفع 30mm', 'صواريخ غير موجهة', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'AGM-88G HARM (مضاد رادار)']
         },
         {
-          id: 'ghost-f16x', name: 'شبح السماء F-16X', tier: 'III', role: 'نفاثة متعددة المهام (WEP + BVR)',
+          id: 'ghost-f16x', name: 'شبح السماء F-16X', tier: 'III', role: 'نفاثة جيل ٤.٥+ (WEP • BVR • فرط صوتي)',
           costRP: 300, costSL: 850,
-          baseSpeed: 620, maxSpeed: 980, turnRate: 27, baseHull: 125,
-          cannon: 510, rockets: 4, irMissiles: 4, bvrMissiles: 2, flares: 28,
-          weapons: ['مدفع فولكان 20mm', 'صاروخ حراري IR', 'صاروخ راداري BVR']
+          baseSpeed: 640, maxSpeed: 1040, turnRate: 28, baseHull: 130,
+          cannon: 510, rockets: 4, flares: 30, chaff: 24,
+          ammo: { aim9x: 4, aim120d: 4, meteor: 2, r77m: 2, harm: 2, hellfire: 0, hypersonic: 2 },
+          weapons: ['مدفع فولكان 20mm', 'AIM-9X Sidewinder (IR)', 'AIM-120D AMRAAM (BVR)', 'Meteor BVRAAM (Ramjet)', 'R-77M Adder (راداري)', 'AGM-88G HARM (مضاد رادار)', 'صاروخ فرط صوتي (Hypersonic)']
         },
         {
-          id: 'ghosteye-uav', name: 'عين الشبح UAV', tier: 'IV', role: 'مُسيّرة استطلاع وضربات ليزرية',
+          id: 'ghosteye-uav', name: 'عين الشبح UAV', tier: 'IV', role: 'مُسيّرة استطلاع وضربات ليزرية SEAD',
           costRP: 180, costSL: 500,
-          baseSpeed: 280, maxSpeed: 390, turnRate: 22, baseHull: 90,
-          cannon: 0, rockets: 0, irMissiles: 2, bvrMissiles: 2, flares: 16,
-          weapons: ['ذخيرة ليزرية موجهة', 'صاروخ حراري IR']
+          baseSpeed: 290, maxSpeed: 410, turnRate: 22, baseHull: 95,
+          cannon: 0, rockets: 0, flares: 18, chaff: 14,
+          ammo: { aim9x: 2, aim120d: 0, meteor: 0, r77m: 0, harm: 2, hellfire: 4, hypersonic: 0 },
+          weapons: ['AGM-114R Hellfire (ليزر)', 'AGM-88G HARM (مضاد رادار)', 'AIM-9X Sidewinder (IR)']
         }
       ];
 
@@ -445,27 +488,52 @@
       const getPlaneDef = (id = progress.selectedPlane) => AIRCRAFT_TREE.find(p => p.id === id) || AIRCRAFT_TREE[0];
       const getModLv = (planeId, modId) => (progress.modules[planeId]?.[modId] || 0);
 
-      // ===== Procedural War Thunder Web Audio Engine (3D HRTF) =====
+      // ===== Procedural Combat Audio Engine (Jets, Modern Missiles, Dogfights, Radio Squelch, 3D HRTF) =====
       const audio = {
-        ctx: null, master: null, engineOsc: null, engineGain: null, stallGain: null, stallOsc: null,
-        muted: false, lastRwr: 0, lastHeartbeat: 0, lastFireAlarm: 0,
+        ctx: null, master: null, engineOsc: null, engineWhine: null, engineGain: null, whineGain: null,
+        windSrc: null, windGain: null, windFilter: null,
+        stallGain: null, stallOsc: null,
+        muted: false, commsSfx: true, machBroken: false,
+        lastRwr: 0, lastHeartbeat: 0, lastFireAlarm: 0, lastFlyby: 0, lastDogfight: 0, lastChatter: 0,
         ensure() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return false;
             this.ctx = new AC();
             this.master = this.ctx.createGain();
-            this.master.gain.value = this.muted ? 0 : 0.8;
+            this.master.gain.value = this.muted ? 0 : 0.82;
             this.master.connect(this.ctx.destination);
 
+            // Low turbine rumble
             this.engineOsc = this.ctx.createOscillator();
             this.engineOsc.type = 'sawtooth';
             const flt = this.ctx.createBiquadFilter();
-            flt.type = 'lowpass'; flt.frequency.value = 250;
+            flt.type = 'lowpass'; flt.frequency.value = 260;
             this.engineGain = this.ctx.createGain(); this.engineGain.gain.value = 0;
             this.engineOsc.connect(flt); flt.connect(this.engineGain); this.engineGain.connect(this.master);
             this.engineOsc.start();
 
+            // High-pitch jet compressor whine
+            this.engineWhine = this.ctx.createOscillator();
+            this.engineWhine.type = 'sine';
+            this.engineWhine.frequency.value = 420;
+            this.whineGain = this.ctx.createGain(); this.whineGain.gain.value = 0;
+            this.engineWhine.connect(this.whineGain); this.whineGain.connect(this.master);
+            this.engineWhine.start();
+
+            // Continuous airflow / afterburner roar noise loop
+            const sr = this.ctx.sampleRate, len = sr * 2;
+            const nBuf = this.ctx.createBuffer(1, len, sr), d = nBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            this.windSrc = this.ctx.createBufferSource();
+            this.windSrc.buffer = nBuf; this.windSrc.loop = true;
+            this.windFilter = this.ctx.createBiquadFilter();
+            this.windFilter.type = 'bandpass'; this.windFilter.frequency.value = 320; this.windFilter.Q.value = 0.65;
+            this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0;
+            this.windSrc.connect(this.windFilter); this.windFilter.connect(this.windGain); this.windGain.connect(this.master);
+            this.windSrc.start();
+
+            // Stall buffet rattle
             this.stallOsc = this.ctx.createOscillator();
             this.stallOsc.type = 'triangle'; this.stallOsc.frequency.value = 115;
             this.stallGain = this.ctx.createGain(); this.stallGain.gain.value = 0;
@@ -480,35 +548,115 @@
           if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           return true;
         },
-        setMuted(m) { this.muted = m; if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05); },
-        playNoiseBurst(dur = 0.08, freq = 900, q = 1.2, vol = 0.14, delay = 0) {
+        setMuted(m) { this.muted = m; if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.82, this.ctx.currentTime, 0.05); },
+        playNoiseBurst(dur = 0.08, freq = 900, q = 1.2, vol = 0.14, delay = 0, panX = 0) {
           if (!this.ensure() || this.muted) return;
-          const sr = this.ctx.sampleRate, len = Math.floor(sr * dur);
+          const sr = this.ctx.sampleRate, len = Math.max(1, Math.floor(sr * dur));
           const buf = this.ctx.createBuffer(1, len, sr), data = buf.getChannelData(0);
           for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
           const src = this.ctx.createBufferSource(); src.buffer = buf;
           const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
           const g = this.ctx.createGain(); const t = this.ctx.currentTime + delay;
           g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + dur + 0.02);
+          src.connect(f); f.connect(g);
+          if (panX !== 0 && this.ctx.createStereoPanner) {
+            const sp = this.ctx.createStereoPanner(); sp.pan.value = Math.max(-1, Math.min(1, panX));
+            g.connect(sp); sp.connect(this.master);
+          } else {
+            g.connect(this.master);
+          }
+          src.start(t); src.stop(t + dur + 0.02);
         },
-        playTone(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
+        playTone(freq, dur, type = 'sine', vol = 0.12, delay = 0, endFreq = null) {
           if (!this.ensure() || this.muted) return;
           const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = type; o.frequency.value = freq;
+          o.type = type; o.frequency.setValueAtTime(freq, t);
+          if (endFreq != null) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
           g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
           o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
         },
-        playCannonBurst() {
-          for (let i = 0; i < 5; i++) {
-            this.playNoiseBurst(0.045, 720 + i * 25, 0.9, 0.16, i * 0.065);
-            this.playTone(135, 0.04, 'square', 0.06, i * 0.065);
+        playCannonBurst(panX = 0, volScale = 1.0) {
+          for (let i = 0; i < 6; i++) {
+            this.playNoiseBurst(0.048, 700 + i * 35, 0.9, 0.17 * volScale, i * 0.058, panX);
+            this.playTone(130, 0.04, 'square', 0.06 * volScale, i * 0.058);
           }
         },
-        playMissileLaunch() {
-          this.playNoiseBurst(0.45, 1100, 0.7, 0.22, 0);
-          this.playTone(220, 0.18, 'sawtooth', 0.12, 0);
-          this.playTone(460, 0.28, 'triangle', 0.08, 0.1);
+        playMissileLaunch(kind = 'bvr') {
+          if (!this.ensure() || this.muted) return;
+          if (kind === 'ir') {
+            this.playTone(1650, 0.14, 'sawtooth', 0.09, 0, 2100); // IR lock screech
+            this.playNoiseBurst(0.55, 1950, 0.85, 0.24, 0.05);
+            this.playTone(340, 0.3, 'triangle', 0.12, 0.05, 880);
+          } else if (kind === 'meteor') {
+            this.playNoiseBurst(0.75, 820, 0.5, 0.28, 0);
+            this.playTone(150, 0.65, 'sawtooth', 0.13, 0, 420); // Ramjet sustain roar
+            this.playNoiseBurst(0.45, 2200, 1.1, 0.14, 0.12);
+          } else if (kind === 'harm') {
+            this.playTone(1180, 0.06, 'square', 0.08, 0);
+            this.playTone(1480, 0.06, 'square', 0.08, 0.07);
+            this.playNoiseBurst(0.62, 1300, 0.7, 0.26, 0.1);
+            this.playTone(260, 0.4, 'sawtooth', 0.1, 0.1, 620);
+          } else if (kind === 'laser') {
+            this.playTone(900, 0.09, 'sine', 0.08, 0, 420);
+            this.playNoiseBurst(0.5, 1450, 1.1, 0.18, 0.05);
+          } else if (kind === 'hypersonic') {
+            this.playSonicBoom();
+            this.playNoiseBurst(0.85, 520, 0.45, 0.32, 0.04);
+            this.playTone(95, 0.6, 'sawtooth', 0.16, 0.04, 310);
+          } else {
+            this.playNoiseBurst(0.6, 1080, 0.65, 0.25, 0);
+            this.playTone(210, 0.22, 'sawtooth', 0.13, 0, 510);
+            this.playTone(460, 0.35, 'triangle', 0.09, 0.1, 780);
+          }
+        },
+        playIRLockTone() {
+          this.playTone(1580, 0.18, 'sawtooth', 0.085, 0, 1660);
+        },
+        playSonicBoom() {
+          if (!this.ensure() || this.muted) return;
+          this.playNoiseBurst(0.08, 1600, 0.8, 0.28, 0);
+          this.playNoiseBurst(0.45, 190, 0.6, 0.34, 0.04);
+          this.playTone(110, 0.38, 'sine', 0.2, 0.04, 34);
+        },
+        playEnemyFlyby(fromRight = false) {
+          if (!this.ensure() || this.muted) return;
+          const t = this.ctx.currentTime, dur = 1.45;
+          const pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+          if (pan) {
+            pan.pan.setValueAtTime(fromRight ? 0.95 : -0.95, t);
+            pan.pan.linearRampToValueAtTime(fromRight ? -0.95 : 0.95, t + dur);
+          }
+          const sr = this.ctx.sampleRate, len = Math.floor(sr * dur);
+          const buf = this.ctx.createBuffer(1, len, sr), data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = 1.1;
+          flt.frequency.setValueAtTime(1450, t);
+          flt.frequency.exponentialRampToValueAtTime(340, t + dur); // Doppler pitch drop
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.28, t + dur * 0.45);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(flt); flt.connect(g);
+          if (pan) { g.connect(pan); pan.connect(this.master); } else g.connect(this.master);
+          src.start(t); src.stop(t + dur + 0.05);
+          this.playTone(720, dur * 0.9, 'sawtooth', 0.05, 0, 210);
+        },
+        playDogfightAmbience() {
+          const pan = Math.random() > 0.5 ? 0.72 : -0.72;
+          this.playCannonBurst(pan, 0.35);
+          this.playNoiseBurst(0.28, 290, 0.7, 0.16, 0.42, -pan * 0.8);
+          this.playNoiseBurst(0.07, 2200, 1.8, 0.09, 0.55, pan);
+        },
+        playRadioSquelch(open = true) {
+          if (!this.ensure() || this.muted || !this.commsSfx) return;
+          if (open) {
+            this.playTone(1750, 0.032, 'square', 0.055, 0);
+            this.playNoiseBurst(0.065, 2100, 2.2, 0.06, 0.02);
+          } else {
+            this.playNoiseBurst(0.055, 1900, 2.4, 0.045, 0);
+            this.playTone(1320, 0.025, 'square', 0.04, 0.045);
+          }
         },
         // Iconic War Thunder feedback chimes
         playHitConfirm(kind) {
@@ -518,7 +666,7 @@
             this.playTone(980, 0.08, 'sawtooth', 0.1, 0.05);
             this.playTone(1320, 0.11, 'triangle', 0.14, 0.11);
           } else if (kind === 'kill') {
-            this.playNoiseBurst(0.32, 320, 0.6, 0.24, 0.02);
+            this.playNoiseBurst(0.42, 260, 0.55, 0.28, 0.02);
             this.playTone(587.3, 0.14, 'triangle', 0.16, 0.14);
             this.playTone(880, 0.22, 'triangle', 0.18, 0.25);
             this.playTone(1174.6, 0.3, 'sine', 0.16, 0.35);
@@ -544,18 +692,35 @@
         updateCockpit(f, maxThreat, running) {
           if (!this.ctx || !this.engineGain || this.muted || !running) {
             if (this.engineGain && this.ctx) this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+            if (this.whineGain && this.ctx) this.whineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+            if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
             if (this.stallGain && this.ctx) this.stallGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
             return;
           }
           const t = this.ctx.currentTime, now = performance.now();
           const nt = Math.max(0, Math.min(1, f.throttle / 100));
-          this.engineOsc.frequency.setTargetAtTime(55 + nt * 82 + (f.wep ? 28 : 0) + (f.speed - 200) * 0.04, t, 0.08);
-          this.engineGain.gain.setTargetAtTime(0.03 + nt * 0.055 + (f.wep ? 0.02 : 0), t, 0.08);
+          const speedNorm = Math.max(0, Math.min(1, f.speed / 1000));
+
+          this.engineOsc.frequency.setTargetAtTime(52 + nt * 82 + (f.wep ? 30 : 0) + speedNorm * 35, t, 0.08);
+          this.engineGain.gain.setTargetAtTime(0.025 + nt * 0.05 + (f.wep ? 0.022 : 0), t, 0.08);
+          this.engineWhine.frequency.setTargetAtTime(340 + nt * 380 + (f.wep ? 180 : 0), t, 0.1);
+          this.whineGain.gain.setTargetAtTime(0.008 + nt * 0.018, t, 0.1);
+          this.windFilter.frequency.setTargetAtTime(240 + speedNorm * 680 + (f.wep ? 240 : 0), t, 0.1);
+          this.windGain.gain.setTargetAtTime(0.015 + speedNorm * 0.055 + (f.wep ? 0.045 : 0), t, 0.1);
           this.stallGain.gain.setTargetAtTime(f.isStalling ? (Math.sin(t * 28) > 0 ? 0.12 : 0.03) : 0, t, 0.04);
+
+          // Sonic boom crossing Mach 1 (~660 knots)
+          if (f.speed >= 660 && !this.machBroken) {
+            this.machBroken = true;
+            this.playSonicBoom();
+            speech.announce('mach', 'اختراق حاجز الصوت! Mach 1!', 'tactical', 0);
+          } else if (f.speed < 620) {
+            this.machBroken = false;
+          }
 
           if (maxThreat >= 3 && now - this.lastRwr > (maxThreat === 4 ? 260 : 620)) {
             this.lastRwr = now;
-            this.playTone(maxThreat === 4 ? 1480 : 1040, 0.09, 'square', 0.08);
+            this.playTone(maxThreat === 4 ? 1480 : 1040, 0.09, 'square', 0.085);
           }
           if (f.onFire && now - this.lastFireAlarm > 850) {
             this.lastFireAlarm = now;
@@ -566,26 +731,39 @@
             this.lastHeartbeat = now;
             this.playTone(68, 0.12, 'sine', 0.16);
           }
+          // Periodic ambient dogfight & enemy flyby cues for live airspace realism
+          if (now - this.lastFlyby > 14000) {
+            this.lastFlyby = now;
+            this.playEnemyFlyby(Math.random() > 0.5);
+          }
+          if (now - this.lastDogfight > 11000) {
+            this.lastDogfight = now;
+            this.playDogfightAmbience();
+          }
         }
       };
 
-      // ===== VoiceOver Priority Queue =====
+      // ===== VoiceOver Priority Queue + Military Radio Squelch =====
       const speech = {
         ttsEnabled: Boolean(progress.ttsEnabled), lastByKey: new Map(), lastDispatch: 0, log: [],
-        announce(key, text, priority = 'tactical', cooldownMs = 1100) {
+        announce(key, text, priority = 'tactical', cooldownMs = 1100, isRadio = false) {
           const now = Date.now();
           if (priority !== 'critical' && priority !== 'kill') {
             if (now - (this.lastByKey.get(key) || 0) < cooldownMs) return;
             if (now - this.lastDispatch < 320 && priority === 'telemetry') return;
           }
           this.lastByKey.set(key, now); this.lastDispatch = now;
+          if (isRadio || priority === 'kill' || priority === 'critical') audio.playRadioSquelch(true);
           document.getElementById('alert-banner').textContent = text;
           const reg = document.getElementById(priority === 'critical' ? 'aria-critical' : 'aria-polite');
           reg.textContent = ''; setTimeout(() => { reg.textContent = text; }, 25);
           if (this.ttsEnabled && 'speechSynthesis' in window) {
             if (priority === 'critical') window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 1.1;
+            u.onend = () => { if (isRadio) audio.playRadioSquelch(false); };
             window.speechSynthesis.speak(u);
+          } else if (isRadio) {
+            setTimeout(() => audio.playRadioSquelch(false), 650);
           }
           this.log.unshift({ text, priority, ts: new Date().toLocaleTimeString('ar-EG', { hour12: false }) });
           this.log = this.log.slice(0, 18);
@@ -626,9 +804,9 @@
             engineHp: 100, wingHp: 100, hullHp: maxHull, fuel: 100, onFire: false, extinguishers: 2,
             cannon: Math.round(plane.cannon * (1 + wpnLv * 0.15)),
             rockets: plane.rockets,
-            irMissiles: plane.irMissiles,
-            bvrMissiles: plane.bvrMissiles,
-            flares: flareCount, flaresTimer: 0,
+            missiles: { ...plane.ammo },
+            flares: flareCount, chaff: (plane.chaff || 0) + ctrLv * 4,
+            flaresTimer: 0, chaffTimer: 0,
             lockedId: null, x: 0, y: 3200, z: 0
           },
           uav: {
@@ -703,9 +881,16 @@
             this.auth = authMod.getAuth(this.app);
             this.db = fsMod.getFirestore(this.app);
             this.ready = true;
+            // Optional Firebase Analytics (non-blocking if ad-blocker stops it)
+            if (cfg.measurementId) {
+              import('https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js')
+                .then(m => { try { m.getAnalytics(this.app); } catch {} })
+                .catch(() => {});
+            }
             b.textContent = 'سحابة متصلة'; b.className = 'badge badge-ok';
             ob.textContent = 'متصل أونلاين'; ob.className = 'badge badge-ok';
-            msg.textContent = `متصل بمشروع Firebase: ${cfg.projectId}`;
+            msg.textContent = `متصل بمشروع Firebase: ${cfg.projectId} — جاهز لتسجيل الدخول بـ Google وحفظ التقدم.`;
+            help.textContent = 'سجّل الدخول بـ Google ثم افتح غرفة أو انضم برمز صديقك للعب الثنائي الأونلاين.';
             authMod.onAuthStateChanged(this.auth, async (u) => {
               this.user = u; renderAccountUI();
               if (u) { await this.mergeProgress(); await this.refreshLeaderboard(); }
@@ -724,7 +909,11 @@
           catch (err) {
             if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
               await this.fb.signInWithRedirect(this.auth, provider);
-            } else speech.announce('aerr', `خطأ دخول Google: ${err.message}`, 'critical', 0);
+            } else if (err.code === 'auth/unauthorized-domain') {
+              speech.announce('aerr', 'أضف النطاق defedw2313.github.io في Firebase Console -> Authentication -> Settings -> Authorized domains.', 'critical', 0, true);
+            } else if (err.code === 'auth/operation-not-allowed') {
+              speech.announce('aerr', 'فعّل خيار Google داخل Firebase Console -> Authentication -> Sign-in method.', 'critical', 0, true);
+            } else speech.announce('aerr', `خطأ دخول Google: ${err.message}`, 'critical', 0, true);
           }
         },
         async signOut() { if (this.roomCode) await this.leaveRoom(); if (this.auth) await this.fb.signOut(this.auth); this.user = null; renderAccountUI(); },
@@ -882,8 +1071,10 @@
           if (!list.length) { speech.announce('lock', 'لا توجد أهداف معادية ضمن مدى الرادار.', 'tactical', 400); return; }
           const t = list[0];
           state.fighter.lockedId = t.contact.id; state.focusedId = t.contact.id;
-          audio.playPing(t, 1.0); vibrate([35, 25, 35]);
-          speech.announce('lock', `تم قفل ${t.contact.callsign} في ${t.sector}، مسافة ${fmtKm(t.dist)}، حالة: ${t.contact.stateTag}.`, 'tactical', 250);
+          audio.playPing(t, 1.0);
+          if (state.selectedWeapon.includes('AIM-9X')) audio.playIRLockTone();
+          vibrate([35, 25, 35]);
+          speech.announce('lock', `تم قفل ${t.contact.callsign} في ${t.sector}، مسافة ${fmtKm(t.dist)}، حالة: ${t.contact.stateTag}.`, 'tactical', 250, true);
           renderAll();
         },
         fireWeapon() {
@@ -893,28 +1084,36 @@
 
           const f = state.fighter, w = state.selectedWeapon;
           let dmg = 0;
-          if (w.includes('مدفع')) {
-            if (f.cannon < 30) { speech.announce('noammo', 'نفدت ذخيرة المدفع! استخدم العودة للمطار لإعادة التزويد.', 'critical', 400); return; }
+          let callout = '';
+          const spec = MISSILE_SPECS[w];
+
+          if (spec) {
+            const avail = f.missiles[spec.key] || 0;
+            if (avail <= 0) {
+              speech.announce('noammo', `Winchester! نفدت ذخيرة ${w}. بدّل السلاح أو عد للمطار.`, 'critical', 400, true);
+              return;
+            }
+            f.missiles[spec.key] = avail - 1;
+            audio.playMissileLaunch(spec.sfx);
+            const raw = spec.minDmg + Math.random() * (spec.maxDmg - spec.minDmg);
+            const bonus = (spec.antiRadar && target.affiliation === 'objective') ? 1.45 : 1.0;
+            dmg = Math.round(raw * bonus * state.dmgMult);
+            callout = spec.callout;
+          } else if (w.includes('مدفع')) {
+            if (f.cannon < 30) { speech.announce('noammo', 'Winchester! نفدت ذخيرة المدفع! عد للمطار.', 'critical', 400, true); return; }
             f.cannon -= 30;
             audio.playCannonBurst();
             dmg = Math.round((34 + Math.random() * 14) * state.dmgMult);
+            callout = 'Guns!';
           } else if (w.includes('غير موجهة')) {
             if (f.rockets <= 0) { speech.announce('noammo', 'نفدت الصواريخ غير الموجهة.', 'tactical', 400); return; }
             f.rockets--;
-            audio.playMissileLaunch();
+            audio.playMissileLaunch('bvr');
             dmg = Math.round((56 + Math.random() * 18) * state.dmgMult);
-          } else if (w.includes('IR')) {
-            if (f.irMissiles <= 0) { speech.announce('noammo', 'نفدت الصواريخ الحرارية IR.', 'tactical', 400); return; }
-            f.irMissiles--;
-            audio.playMissileLaunch();
-            dmg = Math.round((78 + Math.random() * 30) * state.dmgMult);
-          } else if (w.includes('BVR')) {
-            if (f.bvrMissiles <= 0) { speech.announce('noammo', 'نفدت الصواريخ الرادارية BVR.', 'tactical', 400); return; }
-            f.bvrMissiles--;
-            audio.playMissileLaunch();
-            dmg = Math.round((95 + Math.random() * 35) * state.dmgMult);
+            callout = 'Rockets away!';
           } else {
             dmg = Math.round(70 * state.dmgMult);
+            callout = 'Away!';
           }
 
           // Apply War Thunder modular damage!
@@ -928,19 +1127,19 @@
             progress.kills += 1; progress.xp += 85; progress.rp += 45; progress.sl += 140;
             saveLocal();
             audio.playHitConfirm('kill'); vibrate([120, 40, 120]);
-            speech.announce('kill', `تدمير الهدف! ${target.callsign} سقط! (+140 SL • +45 RP)`, 'kill', 0);
+            speech.announce('kill', `${callout} Splash One! تدمير ${target.callsign}! (+140 SL • +45 RP)`, 'kill', 0, true);
           } else if (target.hp <= target.maxHp * 0.5) {
             const parts = ['تسرب وقود', 'تلف المحرك', 'احتراق الجناح الأيسر', 'عطل الدفّة'];
             target.stateTag = parts[Math.floor(Math.random() * parts.length)];
             progress.crits += 1; progress.xp += 35; progress.rp += 18; progress.sl += 55;
             saveLocal();
             audio.playHitConfirm('crit'); vibrate([60, 30, 60]);
-            speech.announce('crit', `إصابة حرجة على ${target.callsign}: ${target.stateTag}! (+55 SL • +18 RP)`, 'tactical', 0);
+            speech.announce('crit', `${callout} إصابة حرجة على ${target.callsign}: ${target.stateTag}! (+55 SL • +18 RP)`, 'tactical', 0, true);
           } else {
             target.stateTag = 'دخان خفيف';
             progress.sl += 20; progress.rp += 8; saveLocal();
             audio.playHitConfirm('hit'); vibrate(30);
-            speech.announce('hit', `إصابة ${target.callsign} (${Math.round(target.hp)}/${target.maxHp}). (+20 SL)`, 'tactical', 0);
+            speech.announce('hit', `${callout} إصابة ${target.callsign} (${Math.round(target.hp)}/${target.maxHp}). (+20 SL)`, 'tactical', 0, true);
           }
 
           cloud.syncRoom();
@@ -948,12 +1147,20 @@
           renderAll();
         },
         deployFlares(n = 2) {
-          if (state.fighter.flares <= 0) { speech.announce('flr', 'نفدت الشعلات الحرارية!', 'critical', 400); return; }
+          if (state.fighter.flares <= 0) { speech.announce('flr', 'نفدت الشعلات الحرارية!', 'critical', 400, true); return; }
           const used = Math.min(n, state.fighter.flares);
           state.fighter.flares -= used; state.fighter.flaresTimer = 4.5;
           state.contacts.forEach(c => { if (c.threat >= 3) { c.threat = 2; c.lockProgress = 0; } });
-          audio.playNoiseBurst(0.12, 2400, 1.8, 0.14); vibrate([30, 25, 30]);
-          speech.announce('flr', `تم نشر ${used} شعلة حرارية وتضليل القفل المعادي.`, 'tactical', 250);
+          audio.playNoiseBurst(0.14, 2400, 1.8, 0.16); vibrate([30, 25, 30]);
+          speech.announce('flr', `Flare! تم نشر ${used} شعلة حرارية وتضليل القفل الحراري.`, 'tactical', 250, true);
+          renderAll();
+        },
+        deployChaff() {
+          if (state.fighter.chaff <= 0) { speech.announce('chf', 'نفدت رقائق التشويش الراداري Chaff!', 'critical', 400, true); return; }
+          state.fighter.chaff -= 1; state.fighter.chaffTimer = 5.0; state.fighter.flaresTimer = Math.max(state.fighter.flaresTimer, 3.0);
+          state.contacts.forEach(c => { if (c.threat >= 3) { c.threat = 2; c.lockProgress = 0; } });
+          audio.playNoiseBurst(0.18, 3200, 2.2, 0.14); vibrate([25, 25]);
+          speech.announce('chf', `Chaff! تم إطلاق رقائق تشويش راداري. المتبقي ${state.fighter.chaff}.`, 'tactical', 250, true);
           renderAll();
         },
         extinguishFire() {
@@ -1150,11 +1357,19 @@
         thrPlus: () => actions.adjustThrottle(10), thrMinus: () => actions.adjustThrottle(-10),
         wep: () => actions.toggleWEP(), brk: () => actions.toggleBrake(),
         lock: () => actions.lockNearest(), fire: () => actions.fireWeapon(), cycleW: () => actions.cycleWeapon(),
-        flr2: () => actions.deployFlares(2), flr4: () => actions.deployFlares(4),
+        flr2: () => actions.deployFlares(2), flr4: () => actions.deployFlares(4), chf: () => actions.deployChaff(),
         ext: () => actions.extinguishFire(), rep: () => actions.returnToAirfield(),
         toUav: () => actions.switchView('uav'), toFtr: () => actions.switchView('fighter'),
         uScan: () => actions.uavScan(), uTrk: () => actions.uavTrackNext(), uStk: () => actions.uavStrike()
       };
+
+      function weaponAmmoLabel(f, w) {
+        const spec = MISSILE_SPECS[w];
+        if (spec) return `${f.missiles[spec.key] || 0}`;
+        if (w.includes('مدفع')) return `${f.cannon}`;
+        if (w.includes('غير موجهة')) return `${f.rockets}`;
+        return '—';
+      }
 
       function cardHTML({ id, title, value, hint, tone = 'normal', adj = null, main = null, list = [], extra = '' }) {
         const adjH = adj ? `<div class="row"><button type="button" data-a="${adj.d}" aria-label="إنقاص ${title}">−</button><button type="button" data-a="${adj.i}" aria-label="زيادة ${title}">+</button></div>` : '';
@@ -1187,12 +1402,17 @@
             <div class="dmg-pill">الوقود/G: <strong>${Math.round(f.fuel)}% / ${f.gForce.toFixed(1)}G</strong></div>
           </div>`;
 
+          const mSum = Object.entries(MISSILE_SPECS)
+            .filter(([, s]) => (f.missiles[s.key] || 0) > 0)
+            .map(([n, s]) => `${n.split(' ')[0]}: ${f.missiles[s.key]}`)
+            .join(' • ');
+
           box.innerHTML = [
             cardHTML({ id: 'dmg', title: 'حالة الأضرار الجزئية والطيران', value: f.onFire ? 'تحذير حرج: حريق في المحرك!' : (state.repairTimer > 0 ? `إصلاح بالمطار: ${Math.ceil(state.repairTimer)} ث` : (f.gForce >= 7 ? 'تحذير تسارع G-Force عالٍ!' : 'الأنظمة سليمة')), tone: f.onFire || f.hullHp < state.maxHull * 0.4 ? 'critical' : (f.gForce >= 7 ? 'warning' : 'active'), extra: dmgExtra, hint: 'استخدم طفاية الحريق أو عد للمطار للإصلاح وإعادة التزويد.', list: [{ k: 'ext', t: `طفاية الحريق (${f.extinguishers})` }, { k: 'rep', t: 'العودة للمطار (إصلاح/تزويد)' }] }),
             cardHTML({ id: 'hdg', title: 'التوجيه والانعطاف', value: `الاتجاه ${qHeading(f.heading)}° (الهدف ${qHeading(f.targetHeading)}°)`, hint: 'اضبط ±15° بالأسهم أعلى/أسفل أو نفّذ مناورات قتالية.', adj: { i: 'hdgPlus', d: 'hdgMinus' }, list: [{ k: 'hdgR45', t: 'حاد يمين ٤٥°' }, { k: 'hdgL45', t: 'حاد يسار ٤٥°' }, { k: 'imm', t: 'مناورة ١٨٠° (Immelmann)' }, { k: 'toUav', t: 'المُسيّرة' }] }),
             cardHTML({ id: 'alt', title: 'الارتفاع والطاقة', value: `${qAlt(f.alt)} متر — ${f.isStalling ? 'تحذير Stall!' : 'مستقر'}`, hint: 'اضبط الارتفاع ±250 م.', tone: f.isStalling ? 'critical' : 'normal', adj: { i: 'altPlus', d: 'altMinus' }, list: [{ k: 'altUp', t: 'صعود +١٠٠٠ م' }, { k: 'altDn', t: 'هبوط −٥٠٠ م' }, { k: 'stall', t: 'استعادة Stall' }] }),
-            cardHTML({ id: 'spd', title: 'السرعة والدفع (WEP)', value: `${qSpeed(f.speed)}/${state.maxSpeed} عقدة • دفع ${Math.round(f.throttle)}%${f.wep ? ' • WEP!' : ''}`, hint: 'ارفع الدفع أو فعّل طاقة الطوارئ القصوى WEP.', tone: f.wep ? 'warning' : 'normal', adj: { i: 'thrPlus', d: 'thrMinus' }, main: { k: 'wep', t: f.wep ? 'إيقاف WEP' : 'تفعيل WEP' }, list: [{ k: 'brk', t: f.airBrake ? 'إغلاق الكابح' : 'كابح هوائي' }] }),
-            cardHTML({ id: 'wpn', title: 'الأسلحة والاستهداف', value: `${state.selectedWeapon} • مدفع ${f.cannon} • غير موجه ${f.rockets} • IR ${f.irMissiles} • BVR ${f.bvrMissiles} • ${locked ? `مقفل: ${locked.contact.callsign}` : 'بدون قفل'}`, hint: 'اقفل أقرب هدف ثم أطلق (اختصار Space).', tone: locked ? 'critical' : 'normal', main: { k: 'fire', t: 'إطلاق (Space)', cls: 'btn-danger' }, list: [{ k: 'lock', t: 'قفل أقرب عدو' }, { k: 'cycleW', t: 'تبديل السلاح' }, { k: 'flr2', t: `شعلات (${f.flares})` }] })
+            cardHTML({ id: 'spd', title: 'السرعة والدفع (WEP)', value: `${qSpeed(f.speed)}/${state.maxSpeed} عقدة • دفع ${Math.round(f.throttle)}%${f.wep ? ' • WEP!' : ''}`, hint: 'ارفع الدفع أو فعّل طاقة الطوارئ القصوى WEP (فوق 660 عقدة = حاجز الصوت!).', tone: f.wep ? 'warning' : 'normal', adj: { i: 'thrPlus', d: 'thrMinus' }, main: { k: 'wep', t: f.wep ? 'إيقاف WEP' : 'تفعيل WEP' }, list: [{ k: 'brk', t: f.airBrake ? 'إغلاق الكابح' : 'كابح هوائي' }] }),
+            cardHTML({ id: 'wpn', title: 'الأسلحة والصواريخ الحديثة', value: `${state.selectedWeapon} (${weaponAmmoLabel(f, state.selectedWeapon)}) • ${locked ? `مقفل: ${locked.contact.callsign}` : 'بدون قفل'}`, extra: `<div class="muted">الترسانة المتبقية — مدفع: ${f.cannon}${mSum ? ` • ${mSum}` : ''}</div>`, hint: 'اقفل أقرب هدف ثم أطلق (Space إطلاق • F شعلات • C تشويش Chaff).', tone: locked ? 'critical' : 'normal', main: { k: 'fire', t: 'إطلاق (Space)', cls: 'btn-danger' }, list: [{ k: 'lock', t: 'قفل أقرب عدو' }, { k: 'cycleW', t: 'تبديل السلاح/الصاروخ' }, { k: 'flr2', t: `شعلات Flare (${f.flares})` }, { k: 'chf', t: `تشويش Chaff (${f.chaff})` }] })
           ].join('');
         } else {
           const u = state.uav, trk = readings.find(r => r.contact.id === u.trackedId);
@@ -1253,8 +1473,9 @@
         const items = [
           ['قفل أقرب عدو', () => actions.lockNearest()],
           ['إطلاق السلاح النشط', () => actions.fireWeapon()],
-          ['نشر شعلات حرارية (٢)', () => actions.deployFlares(2)],
-          ['تبديل السلاح', () => actions.cycleWeapon()],
+          ['نشر شعلات Flare (٢)', () => actions.deployFlares(2)],
+          ['إطلاق تشويش راداري Chaff', () => actions.deployChaff()],
+          ['تبديل السلاح/الصاروخ', () => actions.cycleWeapon()],
           ['استعادة من Stall', () => actions.recoverStall()],
           ['إخماد حريق المحرك', () => actions.extinguishFire()],
           ['العودة للمطار للإصلاح', () => actions.returnToAirfield()],
@@ -1268,6 +1489,12 @@
       function renderAll() { renderCurrencyAndStats(); renderCockpitAndRadar(); renderAccountUI(); renderLog(); drawRadar(); }
 
       // ===== Simulation Loop =====
+      const AWACS_CHATTER = [
+        'AWACS: هدف معادٍ يحلّق على ارتفاع متوسط في القطاع الشمالي.',
+        'رمح-٤: أغطّي جناحك الأيمن — جاهز للاشتباك!',
+        'AWACS: تذكير تكتيكي — استخدم AGM-88G HARM ضد بطاريات الرادار.',
+        'رمح-٤: تم رصد اشتباك جوي قريب — راقب تحذير RWR!'
+      ];
       let lastTick = performance.now(), lastUi = 0;
       function tick(now) {
         const dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
@@ -1288,7 +1515,14 @@
           f.z += Math.cos(f.heading * Math.PI / 180) * f.speed * 0.42 * dt;
           f.fuel = Math.max(0, f.fuel - (f.wep ? 0.45 : (state.mode === 'rb' ? 0.14 : 0.05)) * dt);
           if (f.flaresTimer > 0) f.flaresTimer = Math.max(0, f.flaresTimer - dt);
+          if (f.chaffTimer > 0) f.chaffTimer = Math.max(0, f.chaffTimer - dt);
           if (f.onFire) { f.hullHp = Math.max(0, f.hullHp - 3.5 * dt); f.engineHp = Math.max(15, f.engineHp - 2.5 * dt); if (f.hullHp <= 0) checkBattleEnd(); }
+
+          if (now - audio.lastChatter > 22000) {
+            audio.lastChatter = now;
+            const line = AWACS_CHATTER[Math.floor(Math.random() * AWACS_CHATTER.length)];
+            speech.announce('awacs', line, 'flavor', 15000, true);
+          }
 
           if (state.repairTimer > 0) {
             state.repairTimer -= dt;
@@ -1296,9 +1530,13 @@
               const p = getPlaneDef();
               state.repairTimer = 0;
               f.hullHp = state.maxHull; f.engineHp = 100; f.wingHp = 100; f.fuel = 100; f.onFire = false;
-              f.cannon = Math.round(p.cannon * (1 + getModLv(p.id, 'weapons') * 0.15)); f.rockets = p.rockets; f.irMissiles = p.irMissiles; f.bvrMissiles = p.bvrMissiles; f.flares = p.flares + getModLv(p.id, 'counter') * 6;
+              f.cannon = Math.round(p.cannon * (1 + getModLv(p.id, 'weapons') * 0.15));
+              f.rockets = p.rockets;
+              f.missiles = { ...p.ammo };
+              f.flares = p.flares + getModLv(p.id, 'counter') * 6;
+              f.chaff = (p.chaff || 0) + getModLv(p.id, 'counter') * 4;
               audio.playTone(660, 0.12, 'sine', 0.14);
-              speech.announce('repdone', 'اكتمل الإصلاح وإعادة التزويد بالوقود والذخيرة في المطار!', 'tactical', 0);
+              speech.announce('repdone', 'اكتمل الإصلاح وإعادة التزويد بالوقود والصواريخ في المطار!', 'tactical', 0, true);
             }
           }
 
@@ -1396,12 +1634,33 @@
       document.getElementById('btn-ai-wingman').addEventListener('click', e => { state.aiWingman = !state.aiWingman; e.target.textContent = `المساعدة الآلية: ${state.aiWingman ? 'مفعّل' : 'مغلق'}`; });
       document.querySelectorAll('button[data-radio]').forEach(b => b.addEventListener('click', () => cloud.sendRadio(b.dataset.radio)));
 
+      document.getElementById('btn-comms-toggle').addEventListener('click', e => {
+        audio.commsSfx = !audio.commsSfx;
+        e.target.textContent = `مؤثرات الراديو: ${audio.commsSfx ? 'مفعّلة' : 'مغلقة'}`;
+        if (audio.commsSfx) audio.playRadioSquelch(true);
+      });
+      document.querySelectorAll('button[data-sfx]').forEach(b => b.addEventListener('click', () => {
+        audio.ensure();
+        const k = b.dataset.sfx;
+        if (k === 'flyby') audio.playEnemyFlyby(Math.random() > 0.5);
+        else if (k === 'boom') audio.playSonicBoom();
+        else if (k === 'cannon') audio.playCannonBurst();
+        else if (k === 'ir') { audio.playIRLockTone(); setTimeout(() => audio.playMissileLaunch('ir'), 200); }
+        else if (k === 'bvr') audio.playMissileLaunch('bvr');
+        else if (k === 'meteor') audio.playMissileLaunch('meteor');
+        else if (k === 'harm') audio.playMissileLaunch('harm');
+        else if (k === 'hypersonic') audio.playMissileLaunch('hypersonic');
+        else if (k === 'dogfight') audio.playDogfightAmbience();
+        else if (k === 'radio') speech.announce('sfx.radio', 'رمح-٤: Fox 3! تم إطلاق AMRAAM على هدف في الساعة ١٢ — تغطية جاهزة!', 'tactical', 0, true);
+      }));
+
       window.addEventListener('keydown', e => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
         const k = e.key.toLowerCase();
         if (k === 'r') openRotor();
         else if (k === 'm' && state.running) actions.switchView();
         else if (k === 'f' && state.running) actions.deployFlares(2);
+        else if (k === 'c' && state.running) actions.deployChaff();
         else if (e.code === 'Space' && state.running) { e.preventDefault(); actions.fireWeapon(); }
       });
 
